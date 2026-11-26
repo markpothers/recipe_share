@@ -1,0 +1,21 @@
+diff --git a/node_modules/react-native-draggable-flatlist/lib/module/components/DraggableFlatList.js b/node_modules/react-native-draggable-flatlist/lib/module/components/DraggableFlatList.js
+index 80185d0..37e29ef 100644
+--- a/node_modules/react-native-draggable-flatlist/lib/module/components/DraggableFlatList.js
++++ b/node_modules/react-native-draggable-flatlist/lib/module/components/DraggableFlatList.js
+@@ -1,7 +1,6 @@
+ function _extends() { _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+ 
+ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+-import { InteractionManager } from "react-native";
+ import { FlatList, Gesture, GestureDetector } from "react-native-gesture-handler";
+ import Animated, { runOnJS, useAnimatedReaction, useAnimatedScrollHandler, useSharedValue, withSpring } from "react-native-reanimated";
+ import CellRendererComponent from "./CellRendererComponent";
+@@ -74,7 +73,7 @@ function DraggableFlatListInner(props) {
+   if (dataHasChanged) {
+     // When data changes make sure `activeKey` is nulled out in the same render pass
+     activeKey = null;
+-    InteractionManager.runAfterInteractions(() => {
++    queueMicrotask(() => {
+       reset();
+     });
+   }

@@ -220,7 +220,7 @@ describe("create chef page", () => {
 
 		test("should be able to navigate to login page", async () => {
 			fireEvent.press(getByText("Return to login screen"));
-			expect(mockNavigate).toBeCalledWith("Login");
+			expect(mockNavigate).toHaveBeenCalledWith("Login");
 		});
 
 		test("submit button should request t&c acceptance initially", async () => {

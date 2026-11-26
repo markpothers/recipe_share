@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`appLoading page should load and render with no saved login 1`] = `
 <View
@@ -9,7 +9,6 @@ exports[`appLoading page should load and render with no saved login 1`] = `
   }
 >
   <View
-    accessibilityIgnoresInvertColors={true}
     style={
       {
         "flex": 1,
@@ -17,6 +16,7 @@ exports[`appLoading page should load and render with no saved login 1`] = `
     }
   >
     <Image
+      resizeMode="cover"
       source={
         {
           "testUri": "../../../assets/images/spinach.jpg",
@@ -30,10 +30,6 @@ exports[`appLoading page should load and render with no saved login 1`] = `
             "position": "absolute",
             "right": 0,
             "top": 0,
-          },
-          {
-            "height": undefined,
-            "width": undefined,
           },
           {},
         ]

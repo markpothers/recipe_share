@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Recipe Details rendering with different recipes can be rendered using typical props and matches its previous image - on a bunch of different recipes 1`] = `
 <RCTSafeAreaView

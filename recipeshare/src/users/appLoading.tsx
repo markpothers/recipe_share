@@ -1,6 +1,6 @@
 import * as Device from "expo-device";
 
-import { Image, ImageBackground, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import React, { useEffect } from "react";
 import { initializeAuthBootstrap, useAppDispatch } from "../redux";
 
@@ -23,11 +23,12 @@ export default function AppLoading() {
 
 	return (
 		<View style={styles.mainPageContainer}>
-			<ImageBackground
-				source={spinachJpg}
-				style={styles.background}
-				imageStyle={styles.backgroundImageStyle}
-			>
+			<View style={styles.background}>
+				<Image
+					source={spinachJpg}
+					style={[StyleSheet.absoluteFill, styles.backgroundImageStyle]}
+					resizeMode="cover"
+				/>
 				<View style={styles.logoContainer}>
 					<Image
 						style={styles.logo}
@@ -36,7 +37,7 @@ export default function AppLoading() {
 						testID={"yellowLogo"}
 					/>
 				</View>
-			</ImageBackground>
+			</View>
 		</View>
 	);
 }
