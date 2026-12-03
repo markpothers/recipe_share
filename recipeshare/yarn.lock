@@ -6209,10 +6209,10 @@ expo-server@^58.1.0:
   resolved "https://registry.yarnpkg.com/expo-server/-/expo-server-58.1.0.tgz#72da3e7c4f2ed5798a635a0534ad36e78ab77792"
   integrity sha512-jo7I6uHnP5OQYKx3+7lbpdVVnOEwFj2ryDkQdauUQSwgh2HuMUkiFXWUIVe01ts6DLRoff5U0Tv+uNb3CMq/kw==
 
-expo-speech-recognition@^2.1.1:
-  version "2.1.1"
-  resolved "https://registry.yarnpkg.com/expo-speech-recognition/-/expo-speech-recognition-2.1.1.tgz#8bc434ec23a8c02eb87e71b56f0bc82f89a1e712"
-  integrity sha512-TISNa9UIi01TlZfxyXU6jLC4f18yyXJgIMRM30PqSETbbQI8BafgkCIRBnZVvGR3wbyeNvG9zHc76du/vuiPLQ==
+expo-speech-recognition@^58.1.2:
+  version "58.1.2"
+  resolved "https://registry.yarnpkg.com/expo-speech-recognition/-/expo-speech-recognition-58.1.2.tgz#482bede3e6fa68a44126cc61f0dd0ef52a0d7fcc"
+  integrity sha512-VtP5rQmY8D868wNBEFcSjdIlyQyVdvXI64F+Ue/lmqSqrUPqwjWHe2eQoDLoZihmr/zMzl1Qm+1HX/n6e8CcCQ==
 
 expo-splash-screen@~58.0.15:
   version "58.0.15"
