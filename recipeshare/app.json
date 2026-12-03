@@ -32,7 +32,6 @@
     },
     "android": {
       "package": "com.recipe_share.recipe_share",
-      "versionCode": 59,
       "permissions": [
         "CAMERA",
         "android.permission.READ_MEDIA_IMAGES",
