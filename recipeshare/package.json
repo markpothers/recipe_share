@@ -61,7 +61,7 @@
 		"expo-keep-awake": "~58.0.4",
 		"expo-linear-gradient": "~58.0.4",
 		"expo-secure-store": "~58.0.3",
-		"expo-speech-recognition": "^2.1.1",
+		"expo-speech-recognition": "^58.1.2",
 		"expo-splash-screen": "~58.0.15",
 		"expo-status-bar": "~58.0.5",
 		"expo-web-browser": "~58.1.0",
