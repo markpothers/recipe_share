@@ -14,7 +14,7 @@
     "sql": " ./cloud-sql-proxy recipe-share-272202:us-central1:recipe-share"
   },
   "dependencies": {
-    "@tanstack/react-router": "^1.0.0",
+    "@tanstack/react-router": "^1.171.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "styled-components": "^6.7.0"
@@ -28,7 +28,7 @@
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.26",
     "typescript": "^5.9.3",
-    "vite": "^5.4.21",
+    "vite": "^8.4.5",
     "vite-plugin-ruby": "^5.2.6"
   }
 }
