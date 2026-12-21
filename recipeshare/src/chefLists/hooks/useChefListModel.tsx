@@ -382,12 +382,14 @@ export const useChefListModel = (
 		if (awaitingServer || isPaginatingRef.current) {
 			return;
 		}
-		if (chefList.length % 10 === 0) {
+		// FlatList can report the end on an empty list at mount, before the first page arrives.
+		const currentLength = chefListRef.current.length;
+		if (currentLength > 0 && currentLength % 10 === 0) {
 			isPaginatingRef.current = true;
 			setAwaitingServer(true);
 			setOffset((prev) => prev + 10);
 		}
-	}, [awaitingServer, chefList.length]);
+	}, [awaitingServer]);
 
 	useEffect(() => {
 		if (offset > 0 && offset !== lastFetchedOffsetRef.current) {

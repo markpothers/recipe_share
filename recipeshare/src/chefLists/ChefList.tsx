@@ -96,6 +96,7 @@ export default function ChefList({ navigation, route, listChoice, queryChefID }:
 					</Animated.View>
 				)}
 				<AnimatedFlatList
+					testID={"chefListFlatList"}
 					ListHeaderComponent={() => (
 						<TouchableOpacity
 							style={{

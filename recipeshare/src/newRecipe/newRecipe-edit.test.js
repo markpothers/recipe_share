@@ -106,46 +106,55 @@ describe("New Recipe page", () => {
 				rte.recipe.name,
 				[
 					{
+						id: expect.any(String),
 						name: "Pea protein powder, scoop",
 						quantity: "1",
 						unit: "each",
 					},
 					{
+						id: expect.any(String),
 						name: "Ground flax meal",
 						quantity: "1",
 						unit: "tbsp",
 					},
 					{
+						id: expect.any(String),
 						name: "Oat milk",
 						quantity: "1",
 						unit: "cup",
 					},
 					{
+						id: expect.any(String),
 						name: "Almond yoghurt",
 						quantity: "0.25",
 						unit: "cup",
 					},
 					{
+						id: expect.any(String),
 						name: "Almond butter",
 						quantity: "2",
 						unit: "tbsp",
 					},
 					{
+						id: expect.any(String),
 						name: "Frozen banana",
 						quantity: "0.5",
 						unit: "each",
 					},
 					{
+						id: expect.any(String),
 						name: "Frozen blackberries or raspberries",
 						quantity: "8",
 						unit: "each",
 					},
 					{
+						id: expect.any(String),
 						name: "Ice",
 						quantity: "0.5",
 						unit: "cup",
 					},
 					{
+						id: expect.any(String),
 						name: "Water",
 						quantity: "0.5...1",
 						unit: "cup",

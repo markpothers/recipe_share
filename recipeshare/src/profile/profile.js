@@ -129,10 +129,16 @@ export default connect(
 			});
 		};
 
+		signOutInvalidSession = async () => {
+			await clearPersistedSession();
+			this.props.setAuthBootstrapState({ loaded: true, loggedIn: false });
+		};
+
+		logoutRequested = () => Boolean(this.props.route.params?.logout);
+
 		componentDidMount = async () => {
-			if (this.props.route.params?.logout) {
-				await clearPersistedSession();
-				this.props.setAuthBootstrapState({ loaded: true, loggedIn: false });
+			if (this.logoutRequested()) {
+				await this.signOutInvalidSession();
 				return;
 			}
 			await this.generateHeaderButtonList();
@@ -142,24 +148,47 @@ export default connect(
 			this.setState({ image: this.props.imageBase64 });
 		};
 
+		// Profile stays mounted in the drawer, so a later invalid-token navigation
+		// only updates route params and never re-runs componentDidMount.
+		componentDidUpdate = async (prevProps) => {
+			if (this.logoutRequested() && !prevProps.route.params?.logout) {
+				await this.signOutInvalidSession();
+			}
+		};
+
 		componentWillUnmount = () => {
 			this.props.navigation.removeListener("focus", this.respondToFocus);
 		};
 
 		respondToFocus = async () => {
+			if (this.logoutRequested()) {
+				await this.signOutInvalidSession();
+				return;
+			}
 			await this.fetchChefDetails();
 		};
 
 		fetchChefDetails = async () => {
+			if (this.logoutRequested()) {
+				return;
+			}
 			let netInfoState = await NetInfo.fetch();
 			if (netInfoState.isConnected) {
 				this.setState({ awaitingServer: true }, async () => {
-					const chef_details = await getChefDetails(
-						this.props.loggedInChef.id,
-						this.props.loggedInChef.auth_token
-					);
-					if (chef_details) {
-						this.props.storeChefDetails(chef_details);
+					try {
+						const chef_details = await getChefDetails(
+							this.props.loggedInChef.id,
+							this.props.loggedInChef.auth_token
+						);
+						if (chef_details) {
+							this.props.storeChefDetails(chef_details);
+						}
+					} catch (e) {
+						if (e && e.name === "Logout") {
+							await this.signOutInvalidSession();
+							return;
+						}
+						this.setState({ renderOfflineMessage: true, offlineDiagnostics: e });
 					}
 					this.setState({ awaitingServer: false });
 				});

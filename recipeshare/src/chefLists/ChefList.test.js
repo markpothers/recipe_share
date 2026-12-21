@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
 import React from "react";
@@ -149,6 +149,8 @@ describe("ChefList", () => {
 		});
 
 		NetInfo.setReturnValue(true);
+		getChefList.mockClear();
+		getChefDetails.mockClear();
 	});
 
 	test("fetches and renders chefs on mount", async () => {
@@ -162,6 +164,89 @@ describe("ChefList", () => {
 		await waitFor(() => expect(getByText("Chef One")).toBeTruthy());
 		expect(parentNavigator.setOptions).toHaveBeenCalled();
 		expect(getChefList).toHaveBeenCalledWith("Top Chefs", 22, 10, 0, "mockAuthToken", "");
+	});
+
+	test("does not request the next page when the list opens empty", async () => {
+		let resolveFirstPage;
+		getChefList.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					resolveFirstPage = resolve;
+				})
+		);
+
+		const { getByTestId } = render(
+			<Provider store={store}>
+				<ChefList navigation={navigation} route={route} listChoice="Newest Chefs" />
+			</Provider>
+		);
+
+		await waitFor(() => expect(getChefList).toHaveBeenCalledTimes(1));
+		await act(async () => {
+			fireEvent(getByTestId("chefListFlatList"), "onEndReached");
+		});
+		expect(getChefList).toHaveBeenCalledTimes(1);
+		expect(getChefList).toHaveBeenCalledWith("Newest Chefs", 22, 10, 0, "mockAuthToken", "");
+
+		await act(async () => {
+			resolveFirstPage([
+				{
+					id: 1,
+					username: "Chef One",
+					country: "US",
+					profile_text: "bio",
+					image_url: null,
+					user_chef_following: 0,
+					followers: 3,
+					recipe_count: 2,
+					recipe_likes_received: 1,
+				},
+			]);
+		});
+	});
+
+	test("loads the next page when the list end is reached after the first page", async () => {
+		const tenChefs = Array.from({ length: 10 }, (_, index) => ({
+			id: index + 1,
+			username: `Chef ${index + 1}`,
+			country: "US",
+			profile_text: "bio",
+			image_url: null,
+			user_chef_following: 0,
+			followers: 3,
+			recipe_count: 2,
+			recipe_likes_received: 1,
+		}));
+		getChefList.mockResolvedValueOnce(tenChefs).mockResolvedValueOnce([
+			{
+				id: 11,
+				username: "Chef 11",
+				country: "US",
+				profile_text: "bio",
+				image_url: null,
+				user_chef_following: 0,
+				followers: 3,
+				recipe_count: 2,
+				recipe_likes_received: 1,
+			},
+		]);
+
+		const { getByTestId, getByText } = render(
+			<Provider store={store}>
+				<ChefList navigation={navigation} route={route} listChoice="Newest Chefs" />
+			</Provider>
+		);
+
+		await waitFor(() => expect(getByText("Chef 1")).toBeTruthy());
+		expect(getChefList).toHaveBeenCalledTimes(1);
+		expect(getChefList).toHaveBeenCalledWith("Newest Chefs", 22, 10, 0, "mockAuthToken", "");
+
+		await act(async () => {
+			fireEvent(getByTestId("chefListFlatList"), "onEndReached");
+		});
+
+		await waitFor(() => expect(getChefList).toHaveBeenCalledTimes(2));
+		expect(getChefList).toHaveBeenLastCalledWith("Newest Chefs", 22, 10, 10, "mockAuthToken", "");
 	});
 
 	test("updates list when searching for chefs", async () => {

@@ -46,6 +46,22 @@ const getNewRecipeSeed = (seedMode: NewRecipeSeedMode): NewRecipe => {
 
 const selectedSeedRecipe = getNewRecipeSeed(runtimeConfig.seedMode);
 
+// Ingredient lists key rows by id. Seed, draft, and edit payloads can arrive
+// without ids, so stamp them before the first list render.
+const withIngredientIds = (details: NewRecipe): NewRecipe => {
+	if (!details.ingredients.some((ingredient) => !ingredient.id)) {
+		return details;
+	}
+	return {
+		...details,
+		ingredients: details.ingredients.map((ingredient) => ({
+			...ingredient,
+			id: ingredient.id || (uuid.v4() as string),
+			unit: ingredient.unit as Unit,
+		})),
+	};
+};
+
 const getErrorName = (error: unknown): string | undefined => {
 	if (typeof error === "object" && error !== null && "name" in error) {
 		const maybeName = (error as { name?: unknown }).name;
@@ -90,7 +106,8 @@ export const useNewRecipeModel = (
 	const [scrollingEnabled, setScrollingEnabled] = useState<boolean>(true);
 	const [errors, setErrors] = useState<string | string[]>([]);
 	const [offlineDiagnostics, setOfflineDiagnostics] = useState<string>("");
-	const [newRecipeDetails, setNewRecipeDetails] = useState<NewRecipe>(selectedSeedRecipe);
+	const [newRecipeDetails, setNewRecipeDetails] = useState<NewRecipe>(() => withIngredientIds(selectedSeedRecipe));
+	const [saveInterrupted, setSaveInterrupted] = useState<boolean>(false);
 	const [instructionHeights, setInstructionHeights] = useState<number[]>([]);
 	const [averageInstructionHeight, setAverageInstructionHeight] = useState<number>(responsiveHeight(6.5));
 	const [instructionsLength, setInstructionsLength] = useState<number>(100); // start with a high number so first number is always a decrease
@@ -130,7 +147,7 @@ export const useNewRecipeModel = (
 				"averageInstructionHeight" in savedEditingRecipe
 			) {
 				const { newRecipeDetails, instructionHeights, averageInstructionHeight } = savedEditingRecipe;
-				setNewRecipeDetails(newRecipeDetails);
+				setNewRecipeDetails(withIngredientIds(newRecipeDetails));
 				setInstructionHeights(instructionHeights);
 				setAverageInstructionHeight(averageInstructionHeight);
 			}
@@ -155,9 +172,10 @@ export const useNewRecipeModel = (
 						instructionHeights: savedInstructionsHeights,
 						averageInstructionHeight: savedAverageInstructionHeights,
 					} = savedData;
-					setNewRecipeDetails(savedNewRecipeDetails);
+					setNewRecipeDetails(withIngredientIds(savedNewRecipeDetails));
 					setInstructionHeights(savedInstructionsHeights);
 					setAverageInstructionHeight(savedAverageInstructionHeights);
+					setSaveInterrupted(Boolean(savedData.saveInterrupted) || Boolean(savedNewRecipeDetails.recipeId));
 					// Sync length snapshots so the focus effects don't misread the load as a user-added row
 					setIngredientsLength(savedNewRecipeDetails.ingredients.length);
 					setInstructionsLength(savedNewRecipeDetails.instructions.length);
@@ -191,6 +209,7 @@ export const useNewRecipeModel = (
 				newRecipeDetails: detailsToSave,
 				instructionHeights: instructionHeights,
 				averageInstructionHeight: averageInstructionHeight,
+				saveInterrupted,
 			};
 			if (!forceNew && detailsToSave.recipeId) {
 				AsyncStorage.setItem("localEditRecipeDetails", JSON.stringify(dataToSave), () => {
@@ -202,30 +221,28 @@ export const useNewRecipeModel = (
 				});
 			}
 		},
-		[newRecipeDetails, instructionHeights, averageInstructionHeight]
+		[newRecipeDetails, instructionHeights, averageInstructionHeight, saveInterrupted]
 	);
 
 	useEffect(() => {
-		if (newRecipeDetails.recipeId) {
-			if (route.params?.recipe_details?.recipe?.id) {
-				navigation.setOptions({
-					headerTitle: (props) => <AppHeader {...props} text={"Update Recipe"} />,
-				});
-			} else {
-				navigation.setOptions({
-					headerTitle: (props) => <AppHeader {...props} text={"Finish Recipe"} />,
-				});
-			}
+		if (route.params?.recipe_details?.recipe?.id) {
+			navigation.setOptions({
+				headerTitle: (props) => <AppHeader {...props} text={"Update Recipe"} />,
+			});
+		} else if (newRecipeDetails.recipeId || saveInterrupted) {
+			navigation.setOptions({
+				headerTitle: (props) => <AppHeader {...props} text={"Finalize Recipe"} />,
+			});
 		} else {
 			navigation.setOptions({
 				headerTitle: (props) => <AppHeader {...props} text={"Create a New Recipe"} />,
 			});
 		}
-	}, [newRecipeDetails, route, navigation]);
+	}, [newRecipeDetails, route, navigation, saveInterrupted]);
 
 	useEffect(() => {
 		saveNewRecipeDetailsLocally();
-	}, [newRecipeDetails, instructionHeights, averageInstructionHeight, saveNewRecipeDetailsLocally]);
+	}, [newRecipeDetails, instructionHeights, averageInstructionHeight, saveInterrupted, saveNewRecipeDetailsLocally]);
 
 	useEffect(() => {
 		if (newRecipeDetails.instructions.length - instructionsLength === 1 && nextInstructionInput.current) {
@@ -302,7 +319,8 @@ export const useNewRecipeModel = (
 	const clearNewRecipeDetails = async () => {
 		AsyncStorage.removeItem("localNewRecipeDetails", async () => {
 			setAlertPopupShowing(false);
-			setNewRecipeDetails(selectedSeedRecipe);
+			setSaveInterrupted(false);
+			setNewRecipeDetails(withIngredientIds(selectedSeedRecipe));
 			setInstructionHeights([]);
 			setAverageInstructionHeight(responsiveHeight(6.5));
 			// this.setState({
@@ -489,6 +507,7 @@ export const useNewRecipeModel = (
 			setErrors(
 				"The recipe saved successfully but not all the images could be saved. Please finish submission now or later to try again. Your recipe will be visible without those images that failed already."
 			);
+			setSaveInterrupted(true);
 			setAwaitingServer(false);
 		}
 		return false;
@@ -552,6 +571,7 @@ export const useNewRecipeModel = (
 					// console.log(e)
 					setRenderOfflineMessage(true);
 					setOfflineDiagnostics(getErrorMessage(e));
+					setSaveInterrupted(true);
 					setAwaitingServer(false);
 				}
 			} else {
@@ -615,11 +635,13 @@ export const useNewRecipeModel = (
 					// console.log(e)
 					setRenderOfflineMessage(true);
 					setOfflineDiagnostics(getErrorMessage(e));
+					setSaveInterrupted(true);
 					setAwaitingServer(false);
 				}
 			}
 		} else {
 			setRenderOfflineMessage(true);
+			setSaveInterrupted(true);
 		}
 	};
 
@@ -634,6 +656,7 @@ export const useNewRecipeModel = (
 				name: ingredientName,
 				quantity: ingredient_use.quantity,
 				unit: ingredient_use.unit as Unit,
+				id: uuid.v4() as string,
 			};
 		});
 		const newInstructions = recipeDetails.instructions.map((i) => {
@@ -800,6 +823,7 @@ export const useNewRecipeModel = (
 		errors,
 		offlineDiagnostics,
 		newRecipeDetails,
+		saveInterrupted,
 		instructionHeights,
 		averageInstructionHeight,
 		activateScrollView,

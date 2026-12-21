@@ -81,6 +81,7 @@ const NewRecipe = (props: OwnProps & NewRecipeProps) => {
 		errors,
 		offlineDiagnostics,
 		newRecipeDetails,
+		saveInterrupted,
 		// instructionHeights, // unused in current implementation
 		// averageInstructionHeight, // unused in current implementation
 		activateScrollView,
@@ -962,7 +963,7 @@ const NewRecipe = (props: OwnProps & NewRecipeProps) => {
 									{alertPopupShowing ? (
 										<FlatList
 											data={newRecipeDetails.ingredients}
-											keyExtractor={(item) => item.id!}
+											keyExtractor={(item, index) => item.id || `ingredient-${index}`}
 											renderItem={({ item, index }) => renderIngredientItem({ item, index })}
 											scrollEnabled={false}
 											keyboardShouldPersistTaps="always"
@@ -984,7 +985,7 @@ const NewRecipe = (props: OwnProps & NewRecipeProps) => {
 									  ) ? (
 										<DraggableFlatList
 											data={newRecipeDetails.ingredients}
-											keyExtractor={(item) => item.id!}
+											keyExtractor={(item, index) => item.id || `ingredient-${index}`}
 											onDragBegin={() => {
 												deactivateScrollView();
 												Keyboard.dismiss();
@@ -1011,7 +1012,7 @@ const NewRecipe = (props: OwnProps & NewRecipeProps) => {
 									) : (
 										<FlatList
 											data={newRecipeDetails.ingredients}
-											keyExtractor={(item) => item.id!}
+											keyExtractor={(item, index) => item.id || `ingredient-${index}`}
 											renderItem={({ item, index }) => renderIngredientItem({ item, index })}
 											scrollEnabled={false}
 											keyboardShouldPersistTaps="always"
@@ -1242,7 +1243,10 @@ const NewRecipe = (props: OwnProps & NewRecipeProps) => {
 										maxFontSizeMultiplier={2}
 										style={[centralStyles.greenButtonText, { fontSize: responsiveFontSize(2.2) }]}
 									>
-										Submit
+										{props.route.params?.recipe_details === undefined &&
+										(newRecipeDetails.recipeId || saveInterrupted)
+											? "Finalize Recipe"
+											: "Submit"}
 									</Text>
 								</TouchableOpacity>
 							</View>

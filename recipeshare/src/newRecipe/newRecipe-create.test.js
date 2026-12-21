@@ -546,6 +546,13 @@ describe("New Recipe page", () => {
 				title: "My Recipe Book",
 			});
 		});
+
+		test("an interrupted save switches the form to Finalize Recipe", async () => {
+			NetInfo.setReturnValue(false);
+			await act(async () => fireEvent.press(getByText("Submit")));
+			await waitFor(() => expect(getByText("Finalize Recipe")).toBeTruthy());
+			NetInfo.setReturnValue(true);
+		});
 	});
 
 	describe("finishing a saved recipe recipe with images", () => {
