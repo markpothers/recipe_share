@@ -31,7 +31,7 @@ describe("create chef page", () => {
 					root: rootReducer,
 				},
 			});
-			render(
+					await render(
 				<Provider store={store}>
 					<CreateChef
 						navigation={{
@@ -39,7 +39,6 @@ describe("create chef page", () => {
 						}}
 						route={{ params: { successfulLogin: true } }}
 					/>
-					,
 				</Provider>
 			);
 			await waitFor(() => expect(store.getState().root.authLoaded).toBe(true));
@@ -83,7 +82,7 @@ describe("create chef page", () => {
 			// NetInfo as typeof NetInfo & { setReturnValue: (isConnected: boolean) => void }
 			NetInfo.setReturnValue(true);
 
-			const rendered = render(
+			const rendered = await render(
 				<Provider store={store}>
 					<CreateChef navigation={navigation} route={route} />
 				</Provider>
@@ -187,14 +186,14 @@ describe("create chef page", () => {
 				expect(getByText("Terms and Conditions")).toBeTruthy();
 			});
 			expect(toJSON).toMatchSnapshot();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Privacy Policy").length).toEqual(0);
 		});
 
 		test("should accept toggle to accept terms and conditions", async () => {
 			expect(getByLabelText("agree terms and conditions toggle").props.value).toStrictEqual(false);
-			fireEvent.press(getByLabelText("agree terms and conditions")); // works through the button
-			fireEvent.press(getByLabelText("agree terms and conditions toggle")); // works through the toggle
+			await fireEvent.press(getByLabelText("agree terms and conditions")); // works through the button
+			await fireEvent.press(getByLabelText("agree terms and conditions toggle")); // works through the toggle
 			await pressAndWait(getByLabelText("agree terms and conditions"), () => {
 				expect(getByLabelText("agree terms and conditions toggle").props.value).toStrictEqual(true);
 			});
@@ -205,21 +204,21 @@ describe("create chef page", () => {
 				expect(getByText("Privacy Policy")).toBeTruthy();
 			});
 			expect(toJSON).toMatchSnapshot();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Privacy Policy").length).toEqual(0);
 		});
 
 		test("should accept toggle to accept privacy policy", async () => {
 			expect(getByLabelText("agree terms and conditions toggle").props.value).toStrictEqual(false);
-			fireEvent.press(getByLabelText("agree privacy policy")); // works through the button
-			fireEvent.press(getByLabelText("agree privacy policy toggle")); // works through the toggle
+			await fireEvent.press(getByLabelText("agree privacy policy")); // works through the button
+			await fireEvent.press(getByLabelText("agree privacy policy toggle")); // works through the toggle
 			await pressAndWait(getByLabelText("agree privacy policy"), () => {
 				expect(getByLabelText("agree privacy policy toggle").props.value).toStrictEqual(true);
 			});
 		});
 
 		test("should be able to navigate to login page", async () => {
-			fireEvent.press(getByText("Return to login screen"));
+			await fireEvent.press(getByText("Return to login screen"));
 			expect(mockNavigate).toHaveBeenCalledWith("Login");
 		});
 
@@ -238,27 +237,27 @@ describe("create chef page", () => {
 
 		test("submit should enable submission after pp and t&c accepted", async () => {
 			postChef.mockImplementation(() => Promise.resolve({ error: true, messages: [] }));
-			fireEvent.press(getByLabelText("agree terms and conditions"));
+			await fireEvent.press(getByLabelText("agree terms and conditions"));
 			await pressAndWait(getByLabelText("agree privacy policy"), () => {
 				expectElementExists(getByText("Submit & go to log in"));
 			});
-			fireEvent.press(getByTestId("submitButton"));
+			await fireEvent.press(getByTestId("submitButton"));
 			expect(postChef).toHaveBeenCalled();
 		});
 
 		test("should navigate to Login after successfully submitting a new chef", async () => {
 			//arrange
 			postChef.mockImplementation(() => Promise.resolve(true));
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.changeText(getByPlaceholderText("username"), "myTestUsername");
-			fireEvent.changeText(getByPlaceholderText("about me"), "Some things about me");
-			fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
-			fireEvent.changeText(getByPlaceholderText("password confirmation"), "myTestPassword");
-			fireEvent.press(getByLabelText("agree terms and conditions toggle"));
-			fireEvent.press(getByLabelText("agree privacy policy toggle"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.changeText(getByPlaceholderText("username"), "myTestUsername");
+			await fireEvent.changeText(getByPlaceholderText("about me"), "Some things about me");
+			await fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
+			await fireEvent.changeText(getByPlaceholderText("password confirmation"), "myTestPassword");
+			await fireEvent.press(getByLabelText("agree terms and conditions toggle"));
+			await fireEvent.press(getByLabelText("agree privacy policy toggle"));
 
 			// act
-			fireEvent.press(getByTestId("submitButton"));
+			await fireEvent.press(getByTestId("submitButton"));
 
 			// assert
 			await waitFor(() => expectNavigation(mockNavigate, "Login", { successfulRegistration: true }));
@@ -282,11 +281,11 @@ describe("create chef page", () => {
 					messages: errors,
 				})
 			);
-			fireEvent.press(getByLabelText("agree terms and conditions toggle"));
-			fireEvent.press(getByLabelText("agree privacy policy toggle"));
+			await fireEvent.press(getByLabelText("agree terms and conditions toggle"));
+			await fireEvent.press(getByLabelText("agree privacy policy toggle"));
 
 			// act
-			fireEvent.press(getByTestId("submitButton"));
+			await fireEvent.press(getByTestId("submitButton"));
 
 			// assert
 			await waitForLoadingToComplete(queryAllByTestId);
@@ -297,11 +296,11 @@ describe("create chef page", () => {
 		test("should display offline message if offline", async () => {
 			// arrange
 			postChef.mockImplementation(() => Promise.reject({ error: "something went wrong" }));
-			fireEvent.press(getByLabelText("agree terms and conditions toggle"));
-			fireEvent.press(getByLabelText("agree privacy policy toggle"));
+			await fireEvent.press(getByLabelText("agree terms and conditions toggle"));
+			await fireEvent.press(getByLabelText("agree privacy policy toggle"));
 
 			// act
-			fireEvent.press(getByTestId("submitButton"));
+			await fireEvent.press(getByTestId("submitButton"));
 
 			// assert
 			await waitFor(() => expectElementExists(getByTestId("offlineMessage")));

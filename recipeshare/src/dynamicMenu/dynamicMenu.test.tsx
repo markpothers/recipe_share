@@ -51,8 +51,8 @@ describe("DynamicMenu", () => {
 		]
 	})
 
-	test("renders with an outer close container and as many buttons as in list", () => {
-		const { toJSON, getAllByRole } = render(
+	test("renders with an outer close container and as many buttons as in list", async () => {
+		const { toJSON, getAllByRole } = await render(
 			<DynamicMenu buttons={buttons} closeDynamicMenu={mockCloseDynamicMenu} />
 		)
 		expect(toJSON()).toMatchSnapshot()
@@ -60,20 +60,20 @@ describe("DynamicMenu", () => {
 		expect(renderedButtons.length).toEqual(buttons.length + 1)
 	})
 
-	test("pressing a button calls the callback", () => {
-		const { getByText } = render(
+	test("pressing a button calls the callback", async () => {
+		const { getByText } = await render(
 			<DynamicMenu buttons={buttons} closeDynamicMenu={mockCloseDynamicMenu} />
 		)
-		fireEvent.press(getByText("Add a comment"))
+		await fireEvent.press(getByText("Add a comment"))
 		expect(mockCallback).toHaveBeenCalled()
 		expect(mockCallback).toHaveBeenCalledTimes(1)
 	})
 
-	test("pressing a button calls the callback", () => {
-		const { getByHintText } = render(
+	test("pressing a button calls the callback", async () => {
+		const { getByHintText } = await render(
 			<DynamicMenu buttons={buttons} closeDynamicMenu={mockCloseDynamicMenu} />
 		)
-		fireEvent.press(getByHintText("Close menu"))
+		await fireEvent.press(getByHintText("Close menu"))
 		expect(mockCloseDynamicMenu).toHaveBeenCalled()
 		expect(mockCloseDynamicMenu).toHaveBeenCalledTimes(1)
 	})

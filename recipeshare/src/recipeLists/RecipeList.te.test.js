@@ -146,13 +146,11 @@ describe("Recipe List", () => {
 					filterOptions: clearedFilters,
 				})
 			);
-			const { getByTestId, queryAllByTestId } = await waitFor(async () =>
-				render(
+			const { getByTestId, queryAllByTestId } = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 
 			await waitForLoadingToComplete(queryAllByTestId);
 
@@ -171,13 +169,11 @@ describe("Recipe List", () => {
 					filterOptions: clearedFilters,
 				})
 			);
-			const { queryAllByTestId, getByPlaceholderText } = await waitFor(async () =>
-				render(
+			const { queryAllByTestId, getByPlaceholderText } = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 			await waitForLoadingToComplete(queryAllByTestId);
 			expectApiCallCount(getRecipeList, 1);
 			expectElementExists(getByPlaceholderText("Search for Recipes"));
@@ -190,13 +186,11 @@ describe("Recipe List", () => {
 					name: "Logout",
 				})
 			);
-			const { queryAllByTestId } = await waitFor(async () =>
-				render(
+			const { queryAllByTestId } = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 			await waitForLoadingToComplete(queryAllByTestId);
 
 			expectLogoutNavigation(mockNavigate);
@@ -209,13 +203,11 @@ describe("Recipe List", () => {
 				})
 			);
 			loadLocalRecipeLists.mockResolvedValue(recipeList);
-			const { queryAllByTestId } = await waitFor(() =>
-				render(
+			const { queryAllByTestId } = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 			await waitForLoadingToComplete(queryAllByTestId);
 
 			expectElementCount(queryAllByTestId("recipeCard"), recipeList.length);
@@ -224,13 +216,11 @@ describe("Recipe List", () => {
 		test("renders, fetch fails for unspecified reason, loads locally", async () => {
 			getRecipeList.mockImplementation(() => Promise.reject({}));
 			loadLocalRecipeLists.mockResolvedValue(recipeList);
-			const { queryAllByTestId } = await waitFor(() =>
-				render(
+			const { queryAllByTestId } = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 			await waitForLoadingToComplete(queryAllByTestId);
 
 			expectElementCount(queryAllByTestId("recipeCard"), recipeList.length);
@@ -239,13 +229,11 @@ describe("Recipe List", () => {
 		test("renders offline message and no recipes when device is offline on initial load", async () => {
 			NetInfo.setReturnValue(false);
 
-			const { getByTestId, queryAllByTestId } = await waitFor(async () =>
-				render(
+			const { getByTestId, queryAllByTestId } = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 
 			await waitFor(() => {
 				expectElementExists(getByTestId("offlineMessage"));
@@ -280,13 +268,11 @@ describe("Recipe List", () => {
 					filterOptions: clearedFilters,
 				})
 			);
-			const rendered = await waitFor(async () =>
-				render(
+			const rendered = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 
 			getByTestId = rendered.getByTestId;
 			queryAllByTestId = rendered.queryAllByTestId;
@@ -557,13 +543,11 @@ describe("Recipe List", () => {
 					filters,
 				})
 			);
-			const rendered = await waitFor(async () =>
-				render(
+			const rendered = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 
 			getByTestId = rendered.getByTestId;
 			queryAllByTestId = rendered.queryAllByTestId;
@@ -598,7 +582,7 @@ describe("Recipe List", () => {
 			expect(getByTestId("Dessert-switch").props.disabled).toBeFalsy();
 
 			await act(async () => {
-				fireEvent.press(getByText("Side"));
+				await fireEvent.press(getByText("Side"));
 			});
 
 			await waitFor(() => {
@@ -682,18 +666,16 @@ describe("Recipe List", () => {
 					filterOptions: clearedFilters,
 				});
 
-			const { getByTestId, queryAllByTestId } = await waitFor(async () =>
-				render(
+			const { getByTestId, queryAllByTestId } = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 
 			await waitForLoadingToComplete(queryAllByTestId);
 
 			await act(async () => {
-				fireEvent(getByTestId("recipeListFlatList"), "onEndReached");
+				await fireEvent(getByTestId("recipeListFlatList"), "onEndReached");
 			});
 
 			await waitFor(() => {
@@ -725,18 +707,16 @@ describe("Recipe List", () => {
 					filterOptions: clearedFilters,
 				});
 
-			const { getByTestId, queryAllByTestId } = await waitFor(async () =>
-				render(
+			const { getByTestId, queryAllByTestId } = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 
 			await waitForLoadingToComplete(queryAllByTestId);
 
 			await act(async () => {
-				fireEvent(getByTestId("recipeListFlatList"), "onEndReached");
+				await fireEvent(getByTestId("recipeListFlatList"), "onEndReached");
 			});
 
 			await waitFor(() => {
@@ -776,13 +756,11 @@ describe("Recipe List", () => {
 						filterOptions: clearedFilters,
 					})
 				);
-			const { queryAllByTestId, getByPlaceholderText } = await waitFor(async () =>
-				render(
+			const { queryAllByTestId, getByPlaceholderText } = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 			await waitForLoadingToComplete(queryAllByTestId);
 
 			// act
@@ -821,13 +799,11 @@ describe("Recipe List", () => {
 					serves,
 					filterOptions: clearedFilters,
 				});
-			const { queryAllByTestId, getByPlaceholderText, queryAllByLabelText } = await waitFor(async () =>
-				render(
+			const { queryAllByTestId, getByPlaceholderText, queryAllByLabelText } = await render(
 					<Provider store={store}>
 						<RecipesList navigation={navigation} route={route} listChoice={"all"} />
 					</Provider>
-				)
-			);
+				);
 			await waitForLoadingToComplete(queryAllByTestId);
 			expect(getByPlaceholderText("Search for Recipes")).toBeTruthy();
 

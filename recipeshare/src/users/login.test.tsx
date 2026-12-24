@@ -49,7 +49,7 @@ describe("login page", () => {
 	});
 
 	test("should load and render", async () => {
-		const { toJSON } = render(
+		const { toJSON } = await render(
 			<Provider store={store}>
 				<Login navigation={navigation} route={route} />
 			</Provider>
@@ -61,69 +61,69 @@ describe("login page", () => {
 	});
 
 	test("should accept text in username input", async () => {
-		const { getByPlaceholderText } = render(
+		const { getByPlaceholderText } = await render(
 			<Provider store={store}>
 				<Login navigation={navigation} route={route} />
 			</Provider>
 		);
-		fireEvent.changeText(getByPlaceholderText("e-mail"), "myEmail@test.com");
+		await fireEvent.changeText(getByPlaceholderText("e-mail"), "myEmail@test.com");
 		await waitFor(() => expect(getByPlaceholderText("e-mail").props.value).toStrictEqual("myEmail@test.com"));
 	});
 
 	test("should accept text in password input", async () => {
-		const { getByPlaceholderText } = render(
+		const { getByPlaceholderText } = await render(
 			<Provider store={store}>
 				<Login navigation={navigation} route={route} />
 			</Provider>
 		);
-		fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
+		await fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
 		await waitFor(() => expect(getByPlaceholderText("password").props.value).toStrictEqual("myTestPassword"));
 	});
 
 	test("should press to display/hide password", async () => {
-		const { getByTestId, getByPlaceholderText } = render(
+		const { getByTestId, getByPlaceholderText } = await render(
 			<Provider store={store}>
 				<Login navigation={navigation} route={route} />
 			</Provider>
 		);
 		expect(getByPlaceholderText("password").props.secureTextEntry).toStrictEqual(true);
-		fireEvent.press(getByTestId("visibilityButton"));
+		await fireEvent.press(getByTestId("visibilityButton"));
 		await waitFor(() => expect(getByPlaceholderText("password").props.secureTextEntry).toStrictEqual(false));
 	});
 
 	test("should accept toggle to remember username", async () => {
-		const { getByTestId } = render(
+		const { getByTestId } = await render(
 			<Provider store={store}>
 				<Login navigation={navigation} route={route} />
 			</Provider>
 		);
 		expect(getByTestId("rememberEmailToggle").props.value).toStrictEqual(false);
-		fireEvent.press(getByTestId("rememberEmailButton")); // works through the button
-		fireEvent.press(getByTestId("rememberEmailToggle")); // works through the toggle
-		fireEvent.press(getByTestId("rememberEmailButton"));
+		await fireEvent.press(getByTestId("rememberEmailButton")); // works through the button
+		await fireEvent.press(getByTestId("rememberEmailToggle")); // works through the toggle
+		await fireEvent.press(getByTestId("rememberEmailButton"));
 		await waitFor(() => expect(getByTestId("rememberEmailToggle").props.value).toStrictEqual(true));
 	});
 
 	test("should accept toggle to stay logged in", async () => {
-		const { getByTestId } = render(
+		const { getByTestId } = await render(
 			<Provider store={store}>
 				<Login navigation={navigation} route={route} />
 			</Provider>
 		);
 		expect(getByTestId("stayLoggedInToggle").props.value).toStrictEqual(false);
-		fireEvent.press(getByTestId("stayLoggedInButton")); // works through the button
-		fireEvent.press(getByTestId("stayLoggedInToggle")); // works through the toggle
-		fireEvent.press(getByTestId("stayLoggedInButton"));
+		await fireEvent.press(getByTestId("stayLoggedInButton")); // works through the button
+		await fireEvent.press(getByTestId("stayLoggedInToggle")); // works through the toggle
+		await fireEvent.press(getByTestId("stayLoggedInButton"));
 		await waitFor(() => expect(getByTestId("stayLoggedInToggle").props.value).toStrictEqual(true));
 	});
 
 	test("should be able to navigate to registration page", async () => {
-		const { getByTestId } = render(
+		const { getByTestId } = await render(
 			<Provider store={store}>
 				<Login navigation={navigation} route={route} />
 			</Provider>
 		);
-		fireEvent.press(getByTestId("registerButton"));
+		await fireEvent.press(getByTestId("registerButton"));
 		await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("CreateChef"));
 	});
 
@@ -131,7 +131,7 @@ describe("login page", () => {
 		(AsyncStorage.getItem as jest.MockedFunction<typeof AsyncStorage.getItem>).mockResolvedValueOnce(
 			JSON.stringify("test@email.com")
 		);
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<Login
 					navigation={navigation}
@@ -157,7 +157,7 @@ describe("login page", () => {
 	describe("logging in under different conditions", () => {
 		let loginResponse, getByTestId, getByPlaceholderText, getByText, toJSON;
 
-		beforeEach(() => {
+		beforeEach(async () => {
 			loginResponse = {
 				auth_token: "testAuthToken",
 				country: "United States",
@@ -176,7 +176,7 @@ describe("login page", () => {
 				username: "my test username",
 			};
 
-			const rendered = render(
+			const rendered = await render(
 				<Provider store={store}>
 					<Login navigation={navigation} route={route} />
 				</Provider>
@@ -194,10 +194,10 @@ describe("login page", () => {
 			);
 
 			// act
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
-			fireEvent.press(getByTestId("rememberEmailToggle"));
-			fireEvent.press(getByText("Login"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
+			await fireEvent.press(getByTestId("rememberEmailToggle"));
+			await fireEvent.press(getByText("Login"));
 
 			// assert
 			await waitFor(() =>
@@ -214,9 +214,9 @@ describe("login page", () => {
 			);
 
 			// act
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
-			fireEvent.press(getByText("Login"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
+			await fireEvent.press(getByText("Login"));
 
 			// assert
 			await waitFor(() => expect(AsyncStorage.removeItem).toHaveBeenCalledWith("rememberedEmail"));
@@ -230,10 +230,10 @@ describe("login page", () => {
 			);
 
 			// act
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
-			fireEvent.press(getByTestId("stayLoggedInToggle"));
-			fireEvent.press(getByText("Login"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
+			await fireEvent.press(getByTestId("stayLoggedInToggle"));
+			await fireEvent.press(getByText("Login"));
 
 			// assert
 			await waitFor(() => expect(getByPlaceholderText("e-mail").props.value).toStrictEqual("")); // value is updated in redux by clearLoginUserDetails
@@ -268,9 +268,9 @@ describe("login page", () => {
 			);
 
 			// act
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
-			fireEvent.press(getByText("Login"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
+			await fireEvent.press(getByText("Login"));
 
 			// assert
 			await waitFor(() => expect(getByPlaceholderText("e-mail").props.value).toStrictEqual("")); // value is updated in redux by clearLoginUserDetails
@@ -298,8 +298,8 @@ describe("login page", () => {
 			);
 
 			// act
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.press(getByTestId("forgotPasswordButton"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.press(getByTestId("forgotPasswordButton"));
 
 			// assert
 			await waitFor(() =>
@@ -316,7 +316,7 @@ describe("login page", () => {
 			// arrange
 
 			// act
-			fireEvent.press(getByTestId("forgotPasswordButton"));
+			await fireEvent.press(getByTestId("forgotPasswordButton"));
 
 			// assert
 			await waitFor(() =>
@@ -332,9 +332,9 @@ describe("login page", () => {
 			);
 
 			// act
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
-			fireEvent.press(getByText("Login"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
+			await fireEvent.press(getByText("Login"));
 
 			// assert
 			await waitFor(() => expect(getByText("e-mail and password combination not recognized")).toBeTruthy());
@@ -348,9 +348,9 @@ describe("login page", () => {
 			);
 
 			// act
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
-			fireEvent.press(getByText("Login"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
+			await fireEvent.press(getByText("Login"));
 
 			// assert
 			await waitFor(() =>
@@ -368,9 +368,9 @@ describe("login page", () => {
 			);
 
 			// act
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
-			fireEvent.press(getByText("Login"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
+			await fireEvent.press(getByText("Login"));
 
 			// assert
 			await waitFor(() =>
@@ -390,9 +390,9 @@ describe("login page", () => {
 			);
 
 			// act
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
-			fireEvent.press(getByText("Login"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.changeText(getByPlaceholderText("password"), "myTestPassword");
+			await fireEvent.press(getByText("Login"));
 
 			// assert
 			await waitFor(() =>
@@ -410,8 +410,8 @@ describe("login page", () => {
 			);
 
 			// act
-			fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
-			fireEvent.press(getByTestId("forgotPasswordButton"));
+			await fireEvent.changeText(getByPlaceholderText("e-mail"), "username@email.com");
+			await fireEvent.press(getByTestId("forgotPasswordButton"));
 
 			// assert
 			await waitFor(() =>

@@ -154,7 +154,7 @@ describe("ChefList", () => {
 	});
 
 	test("fetches and renders chefs on mount", async () => {
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<ChefList navigation={navigation} route={route} listChoice="Top Chefs" />
 			</Provider>
@@ -175,7 +175,7 @@ describe("ChefList", () => {
 				})
 		);
 
-		const { getByTestId } = render(
+		const { getByTestId } = await render(
 			<Provider store={store}>
 				<ChefList navigation={navigation} route={route} listChoice="Newest Chefs" />
 			</Provider>
@@ -183,7 +183,7 @@ describe("ChefList", () => {
 
 		await waitFor(() => expect(getChefList).toHaveBeenCalledTimes(1));
 		await act(async () => {
-			fireEvent(getByTestId("chefListFlatList"), "onEndReached");
+			await fireEvent(getByTestId("chefListFlatList"), "onEndReached");
 		});
 		expect(getChefList).toHaveBeenCalledTimes(1);
 		expect(getChefList).toHaveBeenCalledWith("Newest Chefs", 22, 10, 0, "mockAuthToken", "");
@@ -231,7 +231,7 @@ describe("ChefList", () => {
 			},
 		]);
 
-		const { getByTestId, getByText } = render(
+		const { getByTestId, getByText } = await render(
 			<Provider store={store}>
 				<ChefList navigation={navigation} route={route} listChoice="Newest Chefs" />
 			</Provider>
@@ -242,7 +242,7 @@ describe("ChefList", () => {
 		expect(getChefList).toHaveBeenCalledWith("Newest Chefs", 22, 10, 0, "mockAuthToken", "");
 
 		await act(async () => {
-			fireEvent(getByTestId("chefListFlatList"), "onEndReached");
+			await fireEvent(getByTestId("chefListFlatList"), "onEndReached");
 		});
 
 		await waitFor(() => expect(getChefList).toHaveBeenCalledTimes(2));
@@ -250,14 +250,14 @@ describe("ChefList", () => {
 	});
 
 	test("updates list when searching for chefs", async () => {
-		const { getByPlaceholderText } = render(
+		const { getByPlaceholderText } = await render(
 			<Provider store={store}>
 				<ChefList navigation={navigation} route={route} listChoice="Top Chefs" />
 			</Provider>
 		);
 
 		await waitFor(() => expect(getChefList).toHaveBeenCalledTimes(1));
-		fireEvent.changeText(getByPlaceholderText("Search for Chefs"), "alice");
+		await fireEvent.changeText(getByPlaceholderText("Search for Chefs"), "alice");
 
 		await waitFor(() => expect(getChefList).toHaveBeenCalledTimes(2));
 		expect(getChefList).toHaveBeenLastCalledWith("Top Chefs", 22, 10, 0, "mockAuthToken", "alice");
@@ -266,7 +266,7 @@ describe("ChefList", () => {
 	test("shows offline message when offline", async () => {
 		NetInfo.setReturnValue(false);
 
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<ChefList navigation={navigation} route={route} listChoice="Top Chefs" />
 			</Provider>
@@ -280,7 +280,7 @@ describe("ChefList", () => {
 	test("navigates to logout flow when chef list fetch throws Logout", async () => {
 		getChefList.mockRejectedValue({ name: "Logout" });
 
-		render(
+		await render(
 			<Provider store={store}>
 				<ChefList navigation={navigation} route={route} listChoice="Top Chefs" />
 			</Provider>
@@ -295,14 +295,14 @@ describe("ChefList", () => {
 	});
 
 	test("navigates to chef details when chef card is pressed", async () => {
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<ChefList navigation={navigation} route={route} listChoice="Top Chefs" />
 			</Provider>
 		);
 
 		await waitFor(() => expect(getByText("Chef One")).toBeTruthy());
-		fireEvent.press(getByText("Chef One"));
+		await fireEvent.press(getByText("Chef One"));
 
 		await waitFor(() => expect(getChefDetails).toHaveBeenCalledWith(1, "mockAuthToken"));
 		await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("ChefDetails", { chefID: 1 }));
@@ -310,9 +310,8 @@ describe("ChefList", () => {
 
 	test("uses local chef details fallback when API fails", async () => {
 		getChefDetails.mockRejectedValue(new Error("network"));
-		jest.spyOn(AsyncStorage, "getItem").mockImplementation((_, callback) => {
-			callback(
-				null,
+		jest.spyOn(AsyncStorage, "getItem").mockImplementation(() =>
+			Promise.resolve(
 				JSON.stringify([
 					{
 						chef: {
@@ -342,17 +341,17 @@ describe("ChefList", () => {
 						recipes: 0,
 					},
 				])
-			);
-		});
+			)
+		);
 
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<ChefList navigation={navigation} route={route} listChoice="Top Chefs" />
 			</Provider>
 		);
 
 		await waitFor(() => expect(getByText("Chef One")).toBeTruthy());
-		fireEvent.press(getByText("Chef One"));
+		await fireEvent.press(getByText("Chef One"));
 
 		await waitFor(() => expect(navigation.push).toHaveBeenCalledWith("ChefDetails", { chefID: 1 }));
 	});

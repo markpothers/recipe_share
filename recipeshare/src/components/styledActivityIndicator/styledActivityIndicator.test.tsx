@@ -4,7 +4,7 @@ import { render } from "@testing-library/react-native";
 
 describe("StyledActivityIndicator", () => {
 	test("can be rendered", async () => {
-		const { toJSON } = render(<StyledActivityIndicator />);
+		const { toJSON } = await render(<StyledActivityIndicator />);
 		expect(toJSON()).toMatchSnapshot();
 	});
 });

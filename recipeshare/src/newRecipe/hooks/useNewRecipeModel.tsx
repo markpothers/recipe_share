@@ -159,30 +159,29 @@ export const useNewRecipeModel = (
 	}, [route.params.recipe_details]);
 
 	const loadNewRecipeDetails = useCallback(async () => {
-		AsyncStorage.getItem("localNewRecipeDetails", (err, res) => {
-			if (res != null) {
-				const savedData = JSON.parse(res);
-				if (
-					"newRecipeDetails" in savedData &&
-					"instructionHeights" in savedData &&
-					"averageInstructionHeight" in savedData
-				) {
-					const {
-						newRecipeDetails: savedNewRecipeDetails,
-						instructionHeights: savedInstructionsHeights,
-						averageInstructionHeight: savedAverageInstructionHeights,
-					} = savedData;
-					setNewRecipeDetails(withIngredientIds(savedNewRecipeDetails));
-					setInstructionHeights(savedInstructionsHeights);
-					setAverageInstructionHeight(savedAverageInstructionHeights);
-					setSaveInterrupted(Boolean(savedData.saveInterrupted) || Boolean(savedNewRecipeDetails.recipeId));
-					// Sync length snapshots so the focus effects don't misread the load as a user-added row
-					setIngredientsLength(savedNewRecipeDetails.ingredients.length);
-					setInstructionsLength(savedNewRecipeDetails.instructions.length);
-				}
+		const res = await AsyncStorage.getItem("localNewRecipeDetails");
+		if (res != null) {
+			const savedData = JSON.parse(res);
+			if (
+				"newRecipeDetails" in savedData &&
+				"instructionHeights" in savedData &&
+				"averageInstructionHeight" in savedData
+			) {
+				const {
+					newRecipeDetails: savedNewRecipeDetails,
+					instructionHeights: savedInstructionsHeights,
+					averageInstructionHeight: savedAverageInstructionHeights,
+				} = savedData;
+				setNewRecipeDetails(withIngredientIds(savedNewRecipeDetails));
+				setInstructionHeights(savedInstructionsHeights);
+				setAverageInstructionHeight(savedAverageInstructionHeights);
+				setSaveInterrupted(Boolean(savedData.saveInterrupted) || Boolean(savedNewRecipeDetails.recipeId));
+				// Sync length snapshots so the focus effects don't misread the load as a user-added row
+				setIngredientsLength(savedNewRecipeDetails.ingredients.length);
+				setInstructionsLength(savedNewRecipeDetails.instructions.length);
 			}
-			setAwaitingServer(false);
-		});
+		}
+		setAwaitingServer(false);
 	}, []);
 
 	useEffect(() => {
@@ -212,13 +211,9 @@ export const useNewRecipeModel = (
 				saveInterrupted,
 			};
 			if (!forceNew && detailsToSave.recipeId) {
-				AsyncStorage.setItem("localEditRecipeDetails", JSON.stringify(dataToSave), () => {
-					// console.log('localEditRecipeDetails saved')
-				});
+				AsyncStorage.setItem("localEditRecipeDetails", JSON.stringify(dataToSave));
 			} else {
-				AsyncStorage.setItem("localNewRecipeDetails", JSON.stringify(dataToSave), () => {
-					// console.log("localNewRecipeDetails saved");
-				});
+				AsyncStorage.setItem("localNewRecipeDetails", JSON.stringify(dataToSave));
 			}
 		},
 		[newRecipeDetails, instructionHeights, averageInstructionHeight, saveInterrupted]
@@ -317,33 +312,27 @@ export const useNewRecipeModel = (
 		setNewRecipeDetails({ ...newRecipeDetails, [parameter]: text });
 	};
 	const clearNewRecipeDetails = async () => {
-		AsyncStorage.removeItem("localNewRecipeDetails", async () => {
-			setAlertPopupShowing(false);
-			setSaveInterrupted(false);
-			setNewRecipeDetails(withIngredientIds(selectedSeedRecipe));
-			setInstructionHeights([]);
-			setAverageInstructionHeight(responsiveHeight(6.5));
-			// this.setState({
-			// ...(testing ? testRecipe : emptyRecipe),
-			// alertPopupShowing: false,
-			// });
-			navigation.setOptions({
-				headerTitle: (props) => <AppHeader {...props} text={"Create a New Recipe"} />,
-			});
+		await AsyncStorage.removeItem("localNewRecipeDetails");
+		setAlertPopupShowing(false);
+		setSaveInterrupted(false);
+		setNewRecipeDetails(withIngredientIds(selectedSeedRecipe));
+		setInstructionHeights([]);
+		setAverageInstructionHeight(responsiveHeight(6.5));
+		navigation.setOptions({
+			headerTitle: (props) => <AppHeader {...props} text={"Create a New Recipe"} />,
 		});
 	};
 	const clearEditRecipeDetails = async (editedRecipeSavedToDatabase: boolean) => {
-		AsyncStorage.removeItem("localEditRecipeDetails", async () => {
-			setAlertPopupShowing(false);
-			// primarily this is to clear out the instructions so when repopulated they layout and measure their heights correctly
-			setNewRecipeDetails(emptyRecipe);
-			if (route.params?.recipe_details !== undefined) {
-				if (!editedRecipeSavedToDatabase) {
-					// if you updated the saved recipe you don't want to refresh async store before leaving
-					await setRecipeParamsForEditing(route.params.recipe_details);
-				}
+		await AsyncStorage.removeItem("localEditRecipeDetails");
+		setAlertPopupShowing(false);
+		// primarily this is to clear out the instructions so when repopulated they layout and measure their heights correctly
+		setNewRecipeDetails(emptyRecipe);
+		if (route.params?.recipe_details !== undefined) {
+			if (!editedRecipeSavedToDatabase) {
+				// if you updated the saved recipe you don't want to refresh async store before leaving
+				await setRecipeParamsForEditing(route.params.recipe_details);
 			}
-		});
+		}
 	};
 
 	const handleCategoriesButton = () => {

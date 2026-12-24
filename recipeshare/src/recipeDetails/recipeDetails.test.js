@@ -120,13 +120,11 @@ describe("Recipe Details", () => {
 			await Promise.all(
 				recipeDetails.map(async (rd) => {
 					store.dispatch(storeRecipeDetails(rd));
-					const { toJSON } = await waitFor(async () =>
-						render(
+					const { toJSON } = await render(
 							<Provider store={store}>
 								<RecipeDetails navigation={navigation} route={route} />
 							</Provider>
-						)
-					);
+						);
 					expect(toJSON()).toMatchSnapshot();
 				})
 			);
@@ -147,7 +145,7 @@ describe("Recipe Details", () => {
 			);
 			const button = getByTestId("likeButton");
 			expect(getByText("Likes", { exact: false }).props.children[1]).toEqual(0);
-			await waitFor(() => fireEvent.press(button));
+			await fireEvent.press(button);
 			expect(postRecipeLike).toHaveBeenCalledWith(113, 22, "mockAuthToken");
 			expect(getByText("Likes", { exact: false }).props.children[1]).toEqual(1);
 		});
@@ -166,11 +164,11 @@ describe("Recipe Details", () => {
 			);
 			const likeButton = getByLabelText("like recipe");
 			expect(getByText("Likes", { exact: false }).props.children[1]).toEqual(0);
-			await waitFor(() => fireEvent.press(likeButton));
+			await fireEvent.press(likeButton);
 			expect(postRecipeLike).toHaveBeenCalledWith(113, 22, "mockAuthToken");
 			expect(getByText("Likes", { exact: false }).props.children[1]).toEqual(1);
 			const unlikeButton = getByLabelText("unlike recipe");
-			await waitFor(() => fireEvent.press(unlikeButton));
+			await fireEvent.press(unlikeButton);
 			expect(destroyRecipeLike).toHaveBeenCalledWith(113, 22, "mockAuthToken");
 			expect(getByText("Likes", { exact: false }).props.children[1]).toEqual(0);
 		});
@@ -217,9 +215,9 @@ describe("Recipe Details", () => {
 					)
 			);
 			const button = getByLabelText("new comment");
-			await waitFor(() => fireEvent.press(button));
-			fireEvent.changeText(getByPlaceholderText("Type comment here..."), "i like this recipe");
-			await waitFor(() => fireEvent.press(getByLabelText("save comment")));
+			await fireEvent.press(button);
+			await fireEvent.changeText(getByPlaceholderText("Type comment here..."), "i like this recipe");
+			await fireEvent.press(getByLabelText("save comment"));
 			expect(postComment).toHaveBeenCalledWith(113, 22, "mockAuthToken", "i like this recipe");
 			expect(getByText("i like this recipe")).toBeTruthy();
 		});
@@ -249,14 +247,14 @@ describe("Recipe Details", () => {
 					)
 			);
 			const button = getByLabelText("new comment");
-			await waitFor(() => fireEvent.press(button));
-			fireEvent.changeText(getByPlaceholderText("Type comment here..."), "i like this recipe");
-			await waitFor(() => fireEvent.press(getByLabelText("save comment")));
+			await fireEvent.press(button);
+			await fireEvent.changeText(getByPlaceholderText("Type comment here..."), "i like this recipe");
+			await fireEvent.press(getByLabelText("save comment"));
 			expect(postComment).toHaveBeenCalledWith(113, 22, "mockAuthToken", "i like this recipe");
 			expect(getByText("i like this recipe")).toBeTruthy();
-			await waitFor(() => fireEvent.press(getByLabelText("delete comment")));
+			await fireEvent.press(getByLabelText("delete comment"));
 			expect(getByText("Are you sure you want to delete this comment?")).toBeTruthy();
-			await waitFor(() => fireEvent.press(getByText("Yes")));
+			await fireEvent.press(getByText("Yes"));
 			expect(destroyComment).toHaveBeenCalledWith("mockAuthToken", 186);
 			expect(queryAllByText("i like this recipe").length).toEqual(0);
 		});
@@ -273,7 +271,7 @@ describe("Recipe Details", () => {
 					)
 			);
 			const button = getByText("by Pothers");
-			await waitFor(() => fireEvent.press(button));
+			await fireEvent.press(button);
 			expect(fetch).toHaveBeenCalledWith(`${databaseURL}/chefs/1`, {
 				headers: { Authorization: "Bearer mockAuthToken", "Content-Type": "application/json" },
 				method: "GET",

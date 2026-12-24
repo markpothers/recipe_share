@@ -83,7 +83,7 @@ describe("New Recipe page", () => {
 					is_admin: false,
 				})
 			);
-			const { queryAllByTestId, getByText } = render(
+			const { queryAllByTestId, getByText } = await render(
 				<Provider store={store}>
 					<NewRecipe
 						navigation={{
@@ -247,7 +247,7 @@ describe("New Recipe page", () => {
 					is_admin: false,
 				})
 			);
-			const { queryAllByTestId, getByPlaceholderText } = render(
+			const { queryAllByTestId, getByPlaceholderText } = await render(
 				<Provider store={store}>
 					<NewRecipe
 						navigation={{
@@ -293,7 +293,7 @@ describe("New Recipe page", () => {
 					is_admin: false,
 				})
 			);
-			const { queryAllByTestId, getByPlaceholderText } = render(
+			const { queryAllByTestId, getByPlaceholderText } = await render(
 				<Provider store={store}>
 					<NewRecipe
 						navigation={{
@@ -356,7 +356,7 @@ describe("New Recipe page", () => {
 					is_admin: false,
 				})
 			);
-			const { queryAllByTestId, getByText, getByPlaceholderText, getByTestId, getByLabelText } = render(
+			const { queryAllByTestId, getByText, getByPlaceholderText, getByTestId, getByLabelText } = await render(
 				<Provider store={store}>
 					<NewRecipe
 						navigation={{

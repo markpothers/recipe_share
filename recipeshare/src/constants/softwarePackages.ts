@@ -190,11 +190,6 @@ export const softwarePackages = [
 		url: "https://github.com/babel/babel/blob/main/LICENSE",
 	},
 	{
-		name: "babel-eslint",
-		copyright: "Copyright (c) 2014-2016 Sebastian McKenzie <sebmck@gmail.com>",
-		url: "https://github.com/babel/babel-eslint/blob/master/LICENSE",
-	},
-	{
 		name: "babel-preset-expo",
 		copyright: "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)",
 		url: "https://github.com/expo/expo/blob/master/LICENSE",
@@ -213,11 +208,6 @@ export const softwarePackages = [
 		name: "eslint-plugin-react-native",
 		copyright: "Copyright (c) 2015 Tom Hastjarjanto",
 		url: "https://github.com/Intellicode/eslint-plugin-react-native/blob/master/LICENSE",
-	},
-	{
-		name: "eslint-watch",
-		copyright: "Copyright (c) 2015 Colten Rouska",
-		url: "https://github.com/rizowski/eslint-watch/blob/master/LICENSE",
 	},
 	{
 		name: "jest",

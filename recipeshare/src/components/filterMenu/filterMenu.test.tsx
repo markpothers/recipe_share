@@ -47,8 +47,8 @@ describe("FilterMenu", () => {
 	});
 
 	describe("Rendering", () => {
-		test("renders the FilterMenu with title and basic elements", () => {
-			const { getByText } = render(<FilterMenu {...mockProps} />);
+		test("renders the FilterMenu with title and basic elements", async () => {
+			const { getByText } = await render(<FilterMenu {...mockProps} />);
 
 			// Check title
 			expect(getByText("Filter Recipes")).toBeTruthy();
@@ -67,21 +67,21 @@ describe("FilterMenu", () => {
 			expect(getByText("Apply Filters")).toBeTruthy();
 		});
 
-		test("renders with custom title and button text", () => {
+		test("renders with custom title and button text", async () => {
 			const customProps = {
 				...mockProps,
 				title: "Custom Filter Title",
 				confirmButtonText: "Save Changes",
 			};
 
-			const { getByText } = render(<FilterMenu {...customProps} />);
+			const { getByText } = await render(<FilterMenu {...customProps} />);
 
 			expect(getByText("Custom Filter Title")).toBeTruthy();
 			expect(getByText("Save Changes")).toBeTruthy();
 		});
 
-		test("renders all filter categories from clearedFilters", () => {
-			const { getByText } = render(<FilterMenu {...mockProps} />);
+		test("renders all filter categories from clearedFilters", async () => {
+			const { getByText } = await render(<FilterMenu {...mockProps} />);
 
 			// Test that all filter categories are rendered
 			Object.keys(clearedFilters).forEach((filter) => {
@@ -91,36 +91,36 @@ describe("FilterMenu", () => {
 	});
 
 	describe("Button Actions", () => {
-		test("apply button calls closeFilterAndRefresh for existing recipe", () => {
-			const { getByText } = render(<FilterMenu {...mockProps} />);
+		test("apply button calls closeFilterAndRefresh for existing recipe", async () => {
+			const { getByText } = await render(<FilterMenu {...mockProps} />);
 
 			const applyButton = getByText("Apply Filters");
-			fireEvent.press(applyButton);
+			await fireEvent.press(applyButton);
 
 			expect(mockProps.closeFilterAndRefresh).toHaveBeenCalled();
 			expect(mockProps.handleCategoriesButton).not.toHaveBeenCalled();
 		});
 
-		test("apply button calls handleCategoriesButton for new recipe", () => {
+		test("apply button calls handleCategoriesButton for new recipe", async () => {
 			const newRecipeProps = {
 				...mockProps,
 				newRecipe: true,
 			};
 
-			const { getByText } = render(<FilterMenu {...newRecipeProps} />);
+			const { getByText } = await render(<FilterMenu {...newRecipeProps} />);
 
 			const applyButton = getByText("Apply Filters");
-			fireEvent.press(applyButton);
+			await fireEvent.press(applyButton);
 
 			expect(mockProps.handleCategoriesButton).toHaveBeenCalled();
 			expect(mockProps.closeFilterAndRefresh).not.toHaveBeenCalled();
 		});
 
 		test("clear button clears filters and search term for existing recipe", async () => {
-			const { getByText } = render(<FilterMenu {...mockProps} />);
+			const { getByText } = await render(<FilterMenu {...mockProps} />);
 
 			const clearButton = getByText("Clear\nfilters");
-			fireEvent.press(clearButton);
+			await fireEvent.press(clearButton);
 
 			await waitFor(() => {
 				expect(mockProps.clearFilterSettings).toHaveBeenCalled();
@@ -135,10 +135,10 @@ describe("FilterMenu", () => {
 				newRecipe: true,
 			};
 
-			const { getByText } = render(<FilterMenu {...newRecipeProps} />);
+			const { getByText } = await render(<FilterMenu {...newRecipeProps} />);
 
 			const clearButton = getByText("Clear\nfilters");
-			fireEvent.press(clearButton);
+			await fireEvent.press(clearButton);
 
 			await waitFor(() => {
 				expect(mockProps.clearFilterSettings).toHaveBeenCalled();
@@ -149,8 +149,8 @@ describe("FilterMenu", () => {
 	});
 
 	describe("Filter Toggle Functionality", () => {
-		test("filter touchable areas are rendered and functional", () => {
-			const { getAllByTestId } = render(<FilterMenu {...mockProps} />);
+		test("filter touchable areas are rendered and functional", async () => {
+			const { getAllByTestId } = await render(<FilterMenu {...mockProps} />);
 			
 			// Check that MockSwitchSized components are rendered for filters
 			const breadSwitch = getAllByTestId("Bread-switch");
@@ -164,8 +164,8 @@ describe("FilterMenu", () => {
 	});
 
 	describe("Picker Functionality", () => {
-		test("picker elements are rendered", () => {
-			const component = render(<FilterMenu {...mockProps} />);
+		test("picker elements are rendered", async () => {
+			const component = await render(<FilterMenu {...mockProps} />);
 
 			// Check that the component renders without errors
 			expect(component.toJSON()).toBeTruthy();
@@ -173,8 +173,8 @@ describe("FilterMenu", () => {
 	});
 
 	describe("Filter Display and Formatting", () => {
-		test("capitalizes and formats filter names correctly", () => {
-			const { getByText } = render(<FilterMenu {...mockProps} />);
+		test("capitalizes and formats filter names correctly", async () => {
+			const { getByText } = await render(<FilterMenu {...mockProps} />);
 
 			// Test that filter names are properly formatted
 			expect(getByText("Breakfast")).toBeTruthy();
@@ -186,7 +186,7 @@ describe("FilterMenu", () => {
 	});
 
 	describe("Switch Values", () => {
-		test("component renders with filter settings", () => {
+		test("component renders with filter settings", async () => {
 			const activeFilters = {
 				...clearedFilters,
 				Breakfast: true,
@@ -198,12 +198,12 @@ describe("FilterMenu", () => {
 				filterSettings: activeFilters,
 			};
 
-			const component = render(<FilterMenu {...propsWithActiveFilters} />);
+			const component = await render(<FilterMenu {...propsWithActiveFilters} />);
 			expect(component.toJSON()).toBeTruthy();
 		});
 
-		test("component handles switch interactions", () => {
-			const component = render(<FilterMenu {...mockProps} />);
+		test("component handles switch interactions", async () => {
+			const component = await render(<FilterMenu {...mockProps} />);
 			
 			// Test that the component renders properly
 			expect(component.toJSON()).toBeTruthy();
@@ -211,15 +211,15 @@ describe("FilterMenu", () => {
 	});
 
 	describe("Accessibility", () => {
-		test("sets maxFontSizeMultiplier for text elements", () => {
-			const { getByText } = render(<FilterMenu {...mockProps} />);
+		test("sets maxFontSizeMultiplier for text elements", async () => {
+			const { getByText } = await render(<FilterMenu {...mockProps} />);
 
 			const titleText = getByText("Filter Recipes");
 			expect(titleText.props.maxFontSizeMultiplier).toBe(2);
 		});
 
-		test("component is accessible", () => {
-			const component = render(<FilterMenu {...mockProps} />);
+		test("component is accessible", async () => {
+			const component = await render(<FilterMenu {...mockProps} />);
 
 			// Test that the component renders without accessibility issues
 			expect(component.toJSON()).toBeTruthy();
@@ -227,25 +227,25 @@ describe("FilterMenu", () => {
 	});
 
 	describe("Edge Cases", () => {
-		test("handles null cuisineOptions gracefully", () => {
+		test("handles null cuisineOptions gracefully", async () => {
 			const propsWithNullCuisines = {
 				...mockProps,
 				cuisineOptions: null,
 			};
 
-			expect(() => render(<FilterMenu {...propsWithNullCuisines} />)).not.toThrow();
+			await expect(render(<FilterMenu {...propsWithNullCuisines} />)).resolves.toBeTruthy();
 		});
 
-		test("handles empty cuisineOptions by defaulting to 'Any'", () => {
+		test("handles empty cuisineOptions by defaulting to 'Any'", async () => {
 			const propsWithEmptyCuisines = {
 				...mockProps,
 				cuisineOptions: [],
 			};
 
-			expect(() => render(<FilterMenu {...propsWithEmptyCuisines} />)).not.toThrow();
+			await expect(render(<FilterMenu {...propsWithEmptyCuisines} />)).resolves.toBeTruthy();
 		});
 
-		test("handles undefined optional props gracefully", () => {
+		test("handles undefined optional props gracefully", async () => {
 			const minimalProps = {
 				...mockProps,
 				setSelectedCuisine: undefined,
@@ -256,16 +256,16 @@ describe("FilterMenu", () => {
 				closeFilterAndRefresh: undefined,
 			};
 
-			expect(() => render(<FilterMenu {...minimalProps} />)).not.toThrow();
+			await expect(render(<FilterMenu {...minimalProps} />)).resolves.toBeTruthy();
 		});
 	});
 
 	describe("Component Lifecycle", () => {
 		test("async handlers are awaited properly", async () => {
-			const { getByText } = render(<FilterMenu {...mockProps} />);
+			const { getByText } = await render(<FilterMenu {...mockProps} />);
 
 			const clearButton = getByText("Clear\nfilters");
-			fireEvent.press(clearButton);
+			await fireEvent.press(clearButton);
 
 			// Wait for async operations
 			await waitFor(() => {

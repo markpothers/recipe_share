@@ -26,8 +26,7 @@ describe("picSourceChooser", () => {
 		mockSourceChosen = jest.fn();
 		mockCancelChooseImage = jest.fn();
 
-		await waitFor(async () => {
-			const rendered = render(
+		const rendered = await render(
 				<PicSourceChooser
 					saveImage={mockSaveImage}
 					sourceChosen={mockSourceChosen}
@@ -36,8 +35,7 @@ describe("picSourceChooser", () => {
 					cancelChooseImage={mockCancelChooseImage}
 				/>
 			);
-
-			// getByTestId = rendered.getByTestId;
+// getByTestId = rendered.getByTestId;
 			// queryAllByTestId = rendered.queryAllByTestId;
 			// getByPlaceholderText = rendered.getByPlaceholderText;
 			getByText = rendered.getByText;
@@ -46,7 +44,7 @@ describe("picSourceChooser", () => {
 			// getAllByRole = rendered.getAllByRole;
 			// findByText = rendered.findByText;
 			// findByTestId = rendered.findByTestId;
-		});
+		
 	});
 
 	// afterEach(async () =>	});
@@ -60,7 +58,7 @@ describe("picSourceChooser", () => {
 	test("it should be possible to take a photo", async () => {
 		await waitFor(() => expect(getByText("Take photo")).toBeTruthy());
 		await act(async () => {
-			fireEvent.press(getByText("Take photo"));
+			await fireEvent.press(getByText("Take photo"));
 		});
 		expect(mockSaveImage).toHaveBeenCalledWith({
 			canceled: false,
@@ -71,7 +69,7 @@ describe("picSourceChooser", () => {
 	test("it should be possible to select a photo", async () => {
 		await waitFor(() => expect(getByText("Choose photo")).toBeTruthy());
 		await act(async () => {
-			fireEvent.press(getByText("Choose photo"));
+			await fireEvent.press(getByText("Choose photo"));
 		});
 		expect(mockSaveImage).toHaveBeenCalledWith({
 			canceled: false,
@@ -80,7 +78,7 @@ describe("picSourceChooser", () => {
 	});
 
 	test("it should be possible to delete the selected photo", async () => {
-		fireEvent.press(getByText("Delete photo"));
+		await fireEvent.press(getByText("Delete photo"));
 		expect(mockSaveImage).toHaveBeenCalledWith({
 			uri: "",
 			width: 0,
@@ -89,18 +87,18 @@ describe("picSourceChooser", () => {
 	});
 
 	test("it should be possible to cancel and close", async () => {
-		fireEvent.press(getByText("Cancel"));
+		await fireEvent.press(getByText("Cancel"));
 		expect(mockCancelChooseImage).toHaveBeenCalledWith("mockInitialImageUrl");
 		expect(mockSourceChosen).toHaveBeenCalled();
 	});
 
 	test("it should be possible to save and close", async () => {
-		fireEvent.press(getByText("Save & Close"));
+		await fireEvent.press(getByText("Save & Close"));
 		expect(mockSourceChosen).toHaveBeenCalled();
 	});
 
 	test("it should handle component with index prop", async () => {
-		const { getByText: getByTextWithIndex } = render(
+		const { getByText: getByTextWithIndex } = await render(
 			<PicSourceChooser
 				saveImage={mockSaveImage}
 				sourceChosen={mockSourceChosen}
@@ -111,13 +109,13 @@ describe("picSourceChooser", () => {
 			/>
 		);
 
-		fireEvent.press(getByTextWithIndex("Cancel"));
+		await fireEvent.press(getByTextWithIndex("Cancel"));
 		expect(mockCancelChooseImage).toHaveBeenCalledWith("mockInitialImageUrl", "2");
 		expect(mockSourceChosen).toHaveBeenCalled();
 	});
 
 	test("it should handle save image with index", async () => {
-		const { getByText: getByTextWithIndex } = render(
+		const { getByText: getByTextWithIndex } = await render(
 			<PicSourceChooser
 				saveImage={mockSaveImage}
 				sourceChosen={mockSourceChosen}
@@ -128,7 +126,7 @@ describe("picSourceChooser", () => {
 			/>
 		);
 
-		fireEvent.press(getByTextWithIndex("Take photo"));
+		await fireEvent.press(getByTextWithIndex("Take photo"));
 
 		await waitFor(() => {
 			expect(mockSaveImage).toHaveBeenCalledWith(

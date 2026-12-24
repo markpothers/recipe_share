@@ -53,8 +53,7 @@ describe("multiPicSourceChooser", () => {
 			mockSaveImages = jest.fn();
 			mockSourceChosen = jest.fn();
 
-			await waitFor(async () => {
-				const rendered = render(
+			const rendered = await render(
 					<MultiPicSourceChooser
 						saveImages={mockSaveImages}
 						sourceChosen={mockSourceChosen}
@@ -62,8 +61,7 @@ describe("multiPicSourceChooser", () => {
 						imageSources={[{ uri: "" }] as ImageSource[]}
 					/>
 				);
-
-				// getByTestId = rendered.getByTestId;
+// getByTestId = rendered.getByTestId;
 				// queryAllByTestId = rendered.queryAllByTestId;
 				// getByPlaceholderText = rendered.getByPlaceholderText;
 				getByText = rendered.getByText;
@@ -72,7 +70,7 @@ describe("multiPicSourceChooser", () => {
 				// getAllByRole = rendered.getAllByRole;
 				// findByText = rendered.findByText;
 				// findByTestId = rendered.findByTestId;
-			});
+			
 		});
 
 		// afterEach(async () =>	});
@@ -84,19 +82,19 @@ describe("multiPicSourceChooser", () => {
 		});
 
 		test("it should be possible to add a slot", async () => {
-			fireEvent.press(getByText("Add slot"));
+			await fireEvent.press(getByText("Add slot"));
 			expect(mockSaveImages).toHaveBeenCalledWith([{ uri: "" }, { uri: "" }]);
 		});
 
 		test("it should be possible to delete the only photo", async () => {
-			fireEvent.press(getByText("Delete"));
+			await fireEvent.press(getByText("Delete"));
 			expect(mockSaveImages).toHaveBeenCalledWith([{ uri: "" }]);
 		});
 
 		test("it should be possible to take a photo", async () => {
 			await waitFor(() => expect(getByText("Take photo")).toBeTruthy());
 			await act(async () => {
-				fireEvent.press(getByText("Take photo"));
+				await fireEvent.press(getByText("Take photo"));
 			});
 			expect(mockSaveImages).toHaveBeenCalledWith([
 				{
@@ -109,7 +107,7 @@ describe("multiPicSourceChooser", () => {
 		test("it should be possible to select a photo", async () => {
 			await waitFor(() => expect(getByText("Choose photo")).toBeTruthy());
 			await act(async () => {
-				fireEvent.press(getByText("Choose photo"));
+				await fireEvent.press(getByText("Choose photo"));
 			});
 			expect(mockSaveImages).toHaveBeenCalledWith([
 				{
@@ -120,13 +118,13 @@ describe("multiPicSourceChooser", () => {
 		});
 
 		test("it should be possible to cancel and close", async () => {
-			fireEvent.press(getByText("Cancel"));
+			await fireEvent.press(getByText("Cancel"));
 			expect(mockSaveImages).toHaveBeenCalledWith([{ uri: "" }]);
 			await waitFor(() => expect(mockSourceChosen).toHaveBeenCalled());
 		});
 
 		test("it should be possible to save and close", async () => {
-			fireEvent.press(getByText("Save & Close"));
+			await fireEvent.press(getByText("Save & Close"));
 			expect(mockSourceChosen).toHaveBeenCalled();
 		});
 	});
@@ -150,8 +148,7 @@ describe("multiPicSourceChooser", () => {
 			mockSaveImages = jest.fn();
 			mockSourceChosen = jest.fn();
 
-			await waitFor(async () => {
-				const rendered = render(
+			const rendered = await render(
 					<MultiPicSourceChooser
 						saveImages={mockSaveImages}
 						sourceChosen={mockSourceChosen}
@@ -159,8 +156,7 @@ describe("multiPicSourceChooser", () => {
 						imageSources={[...recipeImages]}
 					/>
 				);
-
-				getByTestId = rendered.getByTestId;
+getByTestId = rendered.getByTestId;
 				// queryAllByTestId = rendered.queryAllByTestId;
 				// getByPlaceholderText = rendered.getByPlaceholderText;
 				getByText = rendered.getByText;
@@ -169,7 +165,7 @@ describe("multiPicSourceChooser", () => {
 				// getAllByRole = rendered.getAllByRole;
 				// findByText = rendered.findByText;
 				// findByTestId = rendered.findByTestId;
-			});
+			
 		});
 
 		// afterEach(async () =>	});
@@ -181,44 +177,44 @@ describe("multiPicSourceChooser", () => {
 		});
 
 		test("it should be possible to add a slot to the right of the current index when at 0", async () => {
-			fireEvent.press(getByText("Add slot"));
+			await fireEvent.press(getByText("Add slot"));
 			expect(mockSaveImages).toHaveBeenCalledWith([recipeImages[0], { uri: "" }, recipeImages[1]]);
 		});
 
 		test("it should be possible to add a slot to the right of the current index when not at 0", async () => {
-			fireEvent.scroll(getByTestId("multiPicFlatList"), {
+			await fireEvent.scroll(getByTestId("multiPicFlatList"), {
 				nativeEvent: {
 					contentSize: { height: 300, width: 600 },
 					contentOffset: { y: 0, x: 300 },
 					layoutMeasurement: { height: 300, width: 300 }, // Dimensions of the device
 				},
 			});
-			fireEvent(getByTestId("multiPicFlatList"), "onMomentumScrollEnd", {
+			await fireEvent(getByTestId("multiPicFlatList"), "onMomentumScrollEnd", {
 				nativeEvent: { contentOffset: { x: 300 } },
 			});
-			fireEvent.press(getByText("Add slot"));
+			await fireEvent.press(getByText("Add slot"));
 
 			expect(mockSaveImages).toHaveBeenCalledWith([...recipeImages, { uri: "" }]);
 		});
 
 		test("it should be possible to delete the photo photo at the beginning", async () => {
-			fireEvent.press(getByText("Delete"));
+			await fireEvent.press(getByText("Delete"));
 			await waitFor(() => expect(getByText("Take photo")).toBeTruthy());
 			expect(mockSaveImages).toHaveBeenCalledWith([recipeImages[1]]);
 		});
 
 		test("it should be possible to swipe and delete the photo photo at the end", async () => {
-			fireEvent.scroll(getByTestId("multiPicFlatList"), {
+			await fireEvent.scroll(getByTestId("multiPicFlatList"), {
 				nativeEvent: {
 					contentSize: { height: 300, width: 600 },
 					contentOffset: { y: 0, x: 300 },
 					layoutMeasurement: { height: 300, width: 300 }, // Dimensions of the device
 				},
 			});
-			fireEvent(getByTestId("multiPicFlatList"), "onMomentumScrollEnd", {
+			await fireEvent(getByTestId("multiPicFlatList"), "onMomentumScrollEnd", {
 				nativeEvent: { contentOffset: { x: 300 } },
 			});
-			fireEvent.press(getByText("Delete"));
+			await fireEvent.press(getByText("Delete"));
 			await waitFor(() => expect(getByText("Take photo")).toBeTruthy());
 			expect(mockSaveImages).toHaveBeenCalledWith([recipeImages[0]]);
 		});
@@ -226,7 +222,7 @@ describe("multiPicSourceChooser", () => {
 		test("it should be possible to take a photo replacing an existing photo", async () => {
 			await waitFor(() => expect(getByText("Take photo")).toBeTruthy());
 			await act(async () => {
-				fireEvent.press(getByText("Take photo"));
+				await fireEvent.press(getByText("Take photo"));
 			});
 			expect(mockSaveImages).toHaveBeenCalledWith([
 				{
@@ -239,18 +235,18 @@ describe("multiPicSourceChooser", () => {
 
 		test("it should be possible to select a photo replacing an existing photo later in the list", async () => {
 			await waitFor(() => expect(getByText("Choose photo")).toBeTruthy());
-			fireEvent.scroll(getByTestId("multiPicFlatList"), {
+			await fireEvent.scroll(getByTestId("multiPicFlatList"), {
 				nativeEvent: {
 					contentSize: { height: 300, width: 600 },
 					contentOffset: { y: 0, x: 300 },
 					layoutMeasurement: { height: 300, width: 300 }, // Dimensions of the device
 				},
 			});
-			fireEvent(getByTestId("multiPicFlatList"), "onMomentumScrollEnd", {
+			await fireEvent(getByTestId("multiPicFlatList"), "onMomentumScrollEnd", {
 				nativeEvent: { contentOffset: { x: 300 } },
 			});
 			await act(async () => {
-				fireEvent.press(getByText("Choose photo"));
+				await fireEvent.press(getByText("Choose photo"));
 			});
 			expect(mockSaveImages).toHaveBeenCalledWith([
 				recipeImages[0],
@@ -263,7 +259,7 @@ describe("multiPicSourceChooser", () => {
 
 		test("it should be possible to cancel and close", async () => {
 			await waitFor(() => expect(getByText("Choose photo")).toBeTruthy());
-			fireEvent.press(getByText("Cancel"));
+			await fireEvent.press(getByText("Cancel"));
 			expect(mockSaveImages).toHaveBeenCalledWith(recipeImages);
 			expect(mockSourceChosen).toHaveBeenCalled();
 		});
@@ -271,42 +267,42 @@ describe("multiPicSourceChooser", () => {
 		test("it should be possible to cancel and close after changing an image leaving you with the original images unchanged", async () => {
 			await waitFor(() => expect(getByText("Take photo")).toBeTruthy());
 			await act(async () => {
-				fireEvent.press(getByText("Take photo"));
+				await fireEvent.press(getByText("Take photo"));
 			});
-			fireEvent.press(getByText("Cancel"));
+			await fireEvent.press(getByText("Cancel"));
 			expect(mockSaveImages).toHaveBeenLastCalledWith(recipeImages);
 			expect(mockSourceChosen).toHaveBeenCalled();
 		});
 
 		test("it should be possible to save and close", async () => {
 			await waitFor(() => expect(getByText("Take photo")).toBeTruthy());
-			fireEvent.press(getByText("Save & Close"));
+			await fireEvent.press(getByText("Save & Close"));
 			expect(mockSourceChosen).toHaveBeenCalled();
 		});
 
 		test("it should handle move left when already at leftmost position", async () => {
-			fireEvent.press(getByText("Sort left"));
+			await fireEvent.press(getByText("Sort left"));
 			expect(mockSaveImages).toHaveBeenCalledWith([recipeImages[0], recipeImages[1]]);
 		});
 
 		test("it should handle move right when already at rightmost position", async () => {
-			fireEvent.scroll(getByTestId("multiPicFlatList"), {
+			await fireEvent.scroll(getByTestId("multiPicFlatList"), {
 				nativeEvent: {
 					contentSize: { height: 300, width: 600 },
 					contentOffset: { y: 0, x: 300 },
 					layoutMeasurement: { height: 300, width: 300 },
 				},
 			});
-			fireEvent(getByTestId("multiPicFlatList"), "onMomentumScrollEnd", {
+			await fireEvent(getByTestId("multiPicFlatList"), "onMomentumScrollEnd", {
 				nativeEvent: { contentOffset: { x: 300 } },
 			});
-			fireEvent.press(getByText("Sort right"));
+			await fireEvent.press(getByText("Sort right"));
 			expect(mockSaveImages).toHaveBeenCalledWith([recipeImages[0], recipeImages[1]]);
 		});
 
 		test("it should handle scroll to index failed", async () => {
 			const flatList = getByTestId("multiPicFlatList");
-			fireEvent(flatList, "onScrollToIndexFailed");
+			await fireEvent(flatList, "onScrollToIndexFailed");
 			// Should not crash when scroll fails
 			expect(flatList).toBeTruthy();
 		});
@@ -314,7 +310,7 @@ describe("multiPicSourceChooser", () => {
 		test("it should handle flat list layout changes", async () => {
 			const flatList = getByTestId("multiPicFlatList");
 
-			fireEvent(flatList, "onLayout", {
+			await fireEvent(flatList, "onLayout", {
 				nativeEvent: {
 					layout: { x: 0, y: 0, width: 300, height: 200 },
 				},
@@ -326,7 +322,7 @@ describe("multiPicSourceChooser", () => {
 		test("it should handle momentum scroll end", async () => {
 			const flatList = getByTestId("multiPicFlatList");
 
-			fireEvent(flatList, "onMomentumScrollEnd", {
+			await fireEvent(flatList, "onMomentumScrollEnd", {
 				nativeEvent: {
 					contentOffset: { x: 150, y: 0 },
 				},
@@ -336,7 +332,7 @@ describe("multiPicSourceChooser", () => {
 		});
 
 		test("it should render with empty image sources", async () => {
-			const { getByText } = render(
+			const { getByText } = await render(
 				<MultiPicSourceChooser
 					imageSources={[]} // Empty array
 					sourceChosen={mockSourceChosen}

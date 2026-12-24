@@ -5,14 +5,7 @@ import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { centralStyles } from "../../centralStyleSheet"; //eslint-disable-line no-unused-vars
 import { responsiveWidth, responsiveHeight, responsiveFontSize } from "react-native-responsive-dimensions"; //eslint-disable-line no-unused-vars
 
-type OwnProps = {
-
-};
-
-export const InstructionRow = ({
-
-}: OwnProps) => {
-
+export const InstructionRow = () => {
 	return (
 		<View style={centralStyles.formSection}>
 		<View

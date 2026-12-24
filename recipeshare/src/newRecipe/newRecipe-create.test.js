@@ -46,10 +46,7 @@ describe("New Recipe page", () => {
 			jest.useFakeTimers();
 
 			fetchIngredients.mockImplementation(() => Promise.resolve(ingredients));
-			AsyncStorage.getItem.mockImplementation((key, callback) => {
-				// new Promise((resolve, reject) => resolve({result: "YES!"}))
-				callback();
-			});
+			AsyncStorage.getItem.mockImplementation(() => Promise.resolve(null));
 
 			store = configureStore({
 				reducer: {
@@ -86,7 +83,7 @@ describe("New Recipe page", () => {
 			// NetInfo as typeof NetInfo & { setReturnValue: (isConnected: boolean) => void }
 			NetInfo.setReturnValue(true);
 
-			const rendered = render(
+			const rendered = await render(
 				<Provider store={store}>
 					<NewRecipe navigation={navigation} route={route} />
 				</Provider>
@@ -123,13 +120,13 @@ describe("New Recipe page", () => {
 		});
 
 		test("it should accept input in the recipe name field", async () => {
-			fireEvent.changeText(getByPlaceholderText("Recipe name"), "testRecipeName");
+			await fireEvent.changeText(getByPlaceholderText("Recipe name"), "testRecipeName");
 			await waitFor(() =>
 				expect(getByPlaceholderText("Recipe name").props.value).toStrictEqual("testRecipeName")
 			);
 		});
 		test("it should accept input in the about field", async () => {
-			fireEvent.changeText(
+			await fireEvent.changeText(
 				getByPlaceholderText(
 					"Tell us about this recipe (optional; if you leave this section blank, it won't be displayed)"
 				),
@@ -144,7 +141,7 @@ describe("New Recipe page", () => {
 			);
 		});
 		test("it should accept input in the acknowledgement field", async () => {
-			fireEvent.changeText(
+			await fireEvent.changeText(
 				getByPlaceholderText("Acknowledge your recipe's source (optional)"),
 				"My mum taught me this recipe"
 			);
@@ -155,7 +152,7 @@ describe("New Recipe page", () => {
 			);
 		});
 		test("it should accept input in the acknowledgement link field", async () => {
-			fireEvent.changeText(getByPlaceholderText("Link to the original book or blog (optional)"), "someWebLink");
+			await fireEvent.changeText(getByPlaceholderText("Link to the original book or blog (optional)"), "someWebLink");
 			await waitFor(() =>
 				expect(getByPlaceholderText("Link to the original book or blog (optional)").props.value).toStrictEqual(
 					"someWebLink"
@@ -163,129 +160,129 @@ describe("New Recipe page", () => {
 			);
 		});
 		test("it should be possible to set the prep time", async () => {
-			fireEvent.press(getByLabelText("prep time picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "01:15"); // change the value
+			await fireEvent.press(getByLabelText("prep time picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "01:15"); // change the value
 			await act(async () => await jest.runAllTimers());
 			expect(getByLabelText("prep time picker").props.children).toEqual("01:15");
 		});
 		test("it should be possible to set the cook time", async () => {
-			fireEvent.press(getByLabelText("cook time picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "02:30"); // change the value
+			await fireEvent.press(getByLabelText("cook time picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "02:30"); // change the value
 			await act(async () => await jest.runAllTimers());
 			expect(getByLabelText("cook time picker").props.children).toEqual("02:30");
 		});
 		test("it should be possible to set the total time", async () => {
-			fireEvent.press(getByLabelText("total time picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "03:45"); // change the value
+			await fireEvent.press(getByLabelText("total time picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "03:45"); // change the value
 			await act(async () => await jest.runAllTimers());
 			expect(getByLabelText("total time picker").props.children).toEqual("03:45");
 		});
 		test("total time should automatically be calculated when setting prep and cook time", async () => {
 			expect(getByLabelText("total time picker").props.children).toEqual("00:00");
-			fireEvent.press(getByLabelText("prep time picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "01:15"); // change the value
+			await fireEvent.press(getByLabelText("prep time picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "01:15"); // change the value
 			await act(async () => await jest.runAllTimers());
 			expect(getByLabelText("total time picker").props.children).toEqual("01:15");
-			fireEvent.press(getByLabelText("cook time picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "02:30"); // change the value
+			await fireEvent.press(getByLabelText("cook time picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "02:30"); // change the value
 			await act(async () => await jest.runAllTimers());
 			expect(getByLabelText("total time picker").props.children).toEqual("03:45");
 		});
 		test("it should be possible to set the difficulty", async () => {
-			fireEvent.press(getByLabelText("difficulty picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "7"); // change the value
+			await fireEvent.press(getByLabelText("difficulty picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "7"); // change the value
 			await act(async () => await jest.runAllTimers());
 			expect(getByLabelText("difficulty picker").props.children).toEqual("7");
 		});
 
 		test("Recipe name help button should display help", async () => {
-			fireEvent.press(getByLabelText("recipe name help"));
+			await fireEvent.press(getByLabelText("recipe name help"));
 			expect(getByText("Help - Recipe Name")).toBeTruthy();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Help - Recipe Name").length).toEqual(0);
 		});
 		test("About help button should display help", async () => {
-			fireEvent.press(getByLabelText("about help"));
+			await fireEvent.press(getByLabelText("about help"));
 			expect(getByText("Help - About")).toBeTruthy();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Help - About").length).toEqual(0);
 		});
 		test("Cover pictures help button should display help", async () => {
-			fireEvent.press(getByLabelText("cover pictures help"));
+			await fireEvent.press(getByLabelText("cover pictures help"));
 			expect(getByText("Help - Cover Pictures")).toBeTruthy();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Help - Cover Pictures").length).toEqual(0);
 		});
 		test("Timings help button should display help", async () => {
-			fireEvent.press(getByLabelText("timings help"));
+			await fireEvent.press(getByLabelText("timings help"));
 			expect(getByText("Help - Timings")).toBeTruthy();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Help - Timings").length).toEqual(0);
 		});
 		test("Difficulty help button should display help", async () => {
-			fireEvent.press(getByLabelText("difficulty help"));
+			await fireEvent.press(getByLabelText("difficulty help"));
 			expect(getByText("Help - Difficulty")).toBeTruthy();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Help - Difficulty").length).toEqual(0);
 		});
 		test("Filter Categories help button should display help", async () => {
-			fireEvent.press(getByLabelText("filter categories help"));
+			await fireEvent.press(getByLabelText("filter categories help"));
 			expect(getByText("Help - Filter Categories")).toBeTruthy();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Help - Filter Categories").length).toEqual(0);
 		});
 		test("Acknowledgement help button should display help", async () => {
-			fireEvent.press(getByLabelText("acknowledgement help"));
+			await fireEvent.press(getByLabelText("acknowledgement help"));
 			expect(getByText("Help - Acknowledgement")).toBeTruthy();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Help - Acknowledgement").length).toEqual(0);
 		});
 		test("Display as help button should display help", async () => {
-			fireEvent.press(getByLabelText("display as help"));
+			await fireEvent.press(getByLabelText("display as help"));
 			expect(getByText("Help - Show blog preview")).toBeTruthy();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Help - Show blog preview").length).toEqual(0);
 		});
 		test("Ingredients help button should display help", async () => {
-			fireEvent.press(getByLabelText("ingredients help"));
+			await fireEvent.press(getByLabelText("ingredients help"));
 			expect(getByText("Help - Ingredients")).toBeTruthy();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Help - Ingredients").length).toEqual(0);
 		});
 		test("Instructions help button should display help", async () => {
-			fireEvent.press(getByLabelText("instructions help"));
+			await fireEvent.press(getByLabelText("instructions help"));
 			expect(getByText("Help - Instructions")).toBeTruthy();
-			fireEvent.press(getByText("Close"));
+			await fireEvent.press(getByText("Close"));
 			expect(queryAllByText("Help - Instructions").length).toEqual(0);
 		});
 
 		test("it should be possible to set some filter categories", async () => {
-			fireEvent.press(getByText("Filter categories"));
-			fireEvent.press(getByText("Keto"));
-			fireEvent.press(getByText("Lunch"));
-			fireEvent.press(getByText("Weeknight"));
+			await fireEvent.press(getByText("Filter categories"));
+			await fireEvent.press(getByText("Keto"));
+			await fireEvent.press(getByText("Lunch"));
+			await fireEvent.press(getByText("Weeknight"));
 			await waitFor(() => expect(getByTestId("Keto-switch").props.value).toEqual(true));
 			expect(getByTestId("Lunch-switch").props.value).toEqual(true);
 			expect(getByTestId("Weeknight-switch").props.value).toEqual(true);
-			fireEvent.press(getByText("Save"));
+			await fireEvent.press(getByText("Save"));
 			expect(queryAllByText("Select categories for your recipe").length).toEqual(0);
 		});
 		test("it should be possible to set the cuisine", async () => {
-			fireEvent.press(getByText("Filter categories"));
-			fireEvent.press(getByLabelText("cuisines picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "Cajun"); // change the value
+			await fireEvent.press(getByText("Filter categories"));
+			await fireEvent.press(getByLabelText("cuisines picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "Cajun"); // change the value
 			await act(async () => await jest.runAllTimers());
 			expect(getByLabelText("cuisines picker").props.children).toEqual("Cajun");
-			fireEvent.press(getByText("Save"));
+			await fireEvent.press(getByText("Save"));
 			expect(queryAllByText("Select categories for your recipe").length).toEqual(0);
 		});
 		test("it should be possible to set the serves", async () => {
-			fireEvent.press(getByText("Filter categories"));
-			fireEvent.press(getByLabelText("serves picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "4"); // change the value
+			await fireEvent.press(getByText("Filter categories"));
+			await fireEvent.press(getByLabelText("serves picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "4"); // change the value
 			await act(async () => await jest.runAllTimers());
 			expect(getByLabelText("serves picker").props.children).toEqual("4");
-			fireEvent.press(getByText("Save"));
+			await fireEvent.press(getByText("Save"));
 			expect(queryAllByText("Select categories for your recipe").length).toEqual(0);
 		});
 		test("if you set Full Recipe, ingredients and instructions sections should be present", async () => {
@@ -298,7 +295,7 @@ describe("New Recipe page", () => {
 		});
 		test("if you set Blog, ingredients and instructions sections should be absent", async () => {
 			expect(getByLabelText("show blog switch").props.value).toEqual(false);
-			fireEvent(getByLabelText("show blog switch"), "valueChange", true);
+			await fireEvent(getByLabelText("show blog switch"), "valueChange", true);
 			await waitFor(() => expect(getByLabelText("show blog switch").props.value).toEqual(true));
 			expect(queryAllByText("Ingredients").length).toEqual(0);
 			expect(queryAllByText("Add ingredient").length).toEqual(0);
@@ -307,72 +304,72 @@ describe("New Recipe page", () => {
 			// Snapshot test removed due to large component tree causing string length errors
 		});
 		test("it should be possible to add an ingredient and set its name, quantity, and unit", async () => {
-			fireEvent.press(getByText("Add ingredient"));
-			fireEvent.changeText(getByPlaceholderText("Ingredient 1"), "Bacon rasher - thick cut");
-			fireEvent.changeText(getByPlaceholderText("Qty"), "2");
-			fireEvent.press(getByLabelText("ingredient1 unit picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "each"); // change the value
+			await fireEvent.press(getByText("Add ingredient"));
+			await fireEvent.changeText(getByPlaceholderText("Ingredient 1"), "Bacon rasher - thick cut");
+			await fireEvent.changeText(getByPlaceholderText("Qty"), "2");
+			await fireEvent.press(getByLabelText("ingredient1 unit picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "each"); // change the value
 			await act(async () => await jest.runAllTimers());
 			expect(getByPlaceholderText("Ingredient 1").props.value).toStrictEqual("Bacon rasher - thick cut");
 			expect(getByPlaceholderText("Qty").props.value).toStrictEqual("2");
 			expect(getByLabelText("ingredient1 unit picker").props.children).toEqual("each");
 		});
 		test("it should be possible to delete an ingredient", async () => {
-			fireEvent.press(getByText("Add ingredient"));
+			await fireEvent.press(getByText("Add ingredient"));
 			expect(getByPlaceholderText("Ingredient 1")).toBeTruthy();
-			fireEvent.press(getByTestId("delete-ingredient1"));
+			await fireEvent.press(getByTestId("delete-ingredient1"));
 			expect(queryAllByPlaceholderText("Ingredient 1").length).toEqual(0);
 		});
 		test("it should be possible to add an instruction", async () => {
-			fireEvent.press(getByText("Add instruction"));
-			fireEvent.changeText(getByPlaceholderText("Instructions: step 1"), "Fry the bacon");
+			await fireEvent.press(getByText("Add instruction"));
+			await fireEvent.changeText(getByPlaceholderText("Instructions: step 1"), "Fry the bacon");
 			expect(getByPlaceholderText("Instructions: step 1").props.value).toStrictEqual("Fry the bacon");
 		});
 		test("it should be possible to delete an instruction", async () => {
-			fireEvent.press(getByText("Add instruction"));
+			await fireEvent.press(getByText("Add instruction"));
 			expect(getByPlaceholderText("Instructions: step 1")).toBeTruthy();
-			fireEvent.press(getByTestId("delete-instruction1"));
+			await fireEvent.press(getByTestId("delete-instruction1"));
 			expect(queryAllByPlaceholderText("Instructions: step 1").length).toEqual(0);
 		});
 		test("it should be possible to clear a recipe", async () => {
-			fireEvent.changeText(getByPlaceholderText("Recipe name"), "testRecipeName");
+			await fireEvent.changeText(getByPlaceholderText("Recipe name"), "testRecipeName");
 			//about
-			fireEvent.changeText(
+			await fireEvent.changeText(
 				getByPlaceholderText(
 					"Tell us about this recipe (optional; if you leave this section blank, it won't be displayed)"
 				),
 				"Interesting things about my recipe."
 			);
 			// acknowledgement
-			fireEvent.changeText(
+			await fireEvent.changeText(
 				getByPlaceholderText("Acknowledge your recipe's source (optional)"),
 				"My mum taught me this recipe"
 			);
 			// acknowledgement link
-			fireEvent.changeText(getByPlaceholderText("Link to the original book or blog (optional)"), "someWebLink");
+			await fireEvent.changeText(getByPlaceholderText("Link to the original book or blog (optional)"), "someWebLink");
 			// prep time
-			fireEvent.press(getByLabelText("prep time picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "01:15"); // change the value
+			await fireEvent.press(getByLabelText("prep time picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "01:15"); // change the value
 			await act(async () => await jest.runAllTimers());
 			// cook time
-			fireEvent.press(getByLabelText("cook time picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "02:30"); // change the value
+			await fireEvent.press(getByLabelText("cook time picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "02:30"); // change the value
 			await act(async () => await jest.runAllTimers());
 			// difficulty
-			fireEvent.press(getByLabelText("difficulty picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "7"); // change the value
+			await fireEvent.press(getByLabelText("difficulty picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "7"); // change the value
 			await act(async () => await jest.runAllTimers());
-			fireEvent.press(getByText("Add ingredient"));
-			fireEvent.changeText(getByPlaceholderText("Ingredient 1"), "Bacon rasher - thick cut");
-			fireEvent.changeText(getByPlaceholderText("Qty"), "2");
-			fireEvent.press(getByLabelText("ingredient1 unit picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "each"); // change the value
+			await fireEvent.press(getByText("Add ingredient"));
+			await fireEvent.changeText(getByPlaceholderText("Ingredient 1"), "Bacon rasher - thick cut");
+			await fireEvent.changeText(getByPlaceholderText("Qty"), "2");
+			await fireEvent.press(getByLabelText("ingredient1 unit picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "each"); // change the value
 			await act(async () => await jest.runAllTimers());
-			fireEvent.press(getByText("Add instruction"));
-			fireEvent.changeText(getByPlaceholderText("Instructions: step 1"), "Fry the bacon");
-			await act(async () => fireEvent.press(getByText("Clear")));
+			await fireEvent.press(getByText("Add instruction"));
+			await fireEvent.changeText(getByPlaceholderText("Instructions: step 1"), "Fry the bacon");
+			await act(async () => await fireEvent.press(getByText("Clear")));
 			expect(getByText("Are you sure you want to clear this form and start a new recipe?")).toBeTruthy();
-			await act(async () => fireEvent.press(getByText("Yes")));
+			await act(async () => await fireEvent.press(getByText("Yes")));
 
 			expect(getByPlaceholderText("Recipe name").props.value).toStrictEqual("");
 			expect(
@@ -390,9 +387,9 @@ describe("New Recipe page", () => {
 		});
 
 		test("canceling the reset menu closes it", async () => {
-			await act(async () => fireEvent.press(getByText("Clear")));
+			await act(async () => await fireEvent.press(getByText("Clear")));
 			expect(getByText("Are you sure you want to clear this form and start a new recipe?")).toBeTruthy();
-			await act(async () => fireEvent.press(getByText("Cancel")));
+			await act(async () => await fireEvent.press(getByText("Cancel")));
 			expect(
 				queryAllByText("Are you sure you want to clear this form and start a new recipe?").length
 			).toStrictEqual(0);
@@ -411,85 +408,85 @@ describe("New Recipe page", () => {
 			postRecipeImage.mockImplementation(() => Promise.resolve(true));
 			postInstructionImage.mockImplementation(() => Promise.resolve(true));
 			// name
-			fireEvent.changeText(getByPlaceholderText("Recipe name"), "testRecipeName");
+			await fireEvent.changeText(getByPlaceholderText("Recipe name"), "testRecipeName");
 			//about
-			fireEvent.changeText(
+			await fireEvent.changeText(
 				getByPlaceholderText(
 					"Tell us about this recipe (optional; if you leave this section blank, it won't be displayed)"
 				),
 				"Interesting things about my recipe."
 			);
 			// acknowledgement
-			fireEvent.changeText(
+			await fireEvent.changeText(
 				getByPlaceholderText("Acknowledge your recipe's source (optional)"),
 				"My mum taught me this recipe"
 			);
 			// acknowledgement link
-			fireEvent.changeText(getByPlaceholderText("Link to the original book or blog (optional)"), "someWebLink");
+			await fireEvent.changeText(getByPlaceholderText("Link to the original book or blog (optional)"), "someWebLink");
 			// prep time
-			fireEvent.press(getByLabelText("prep time picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "01:15"); // change the value
+			await fireEvent.press(getByLabelText("prep time picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "01:15"); // change the value
 			await act(async () => await jest.runAllTimers());
 			// cook time
-			fireEvent.press(getByLabelText("cook time picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "02:30"); // change the value
+			await fireEvent.press(getByLabelText("cook time picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "02:30"); // change the value
 			await act(async () => await jest.runAllTimers());
 			// difficulty
-			fireEvent.press(getByLabelText("difficulty picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "7"); // change the value
+			await fireEvent.press(getByLabelText("difficulty picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "7"); // change the value
 			await act(async () => await jest.runAllTimers());
 			// filters
-			fireEvent.press(getByText("Filter categories"));
-			fireEvent.press(getByText("Keto"));
-			fireEvent.press(getByText("Lunch"));
-			fireEvent.press(getByText("Weeknight"));
+			await fireEvent.press(getByText("Filter categories"));
+			await fireEvent.press(getByText("Keto"));
+			await fireEvent.press(getByText("Lunch"));
+			await fireEvent.press(getByText("Weeknight"));
 			// cuisines
-			fireEvent.press(getByLabelText("cuisines picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "Cajun"); // change the value
+			await fireEvent.press(getByLabelText("cuisines picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "Cajun"); // change the value
 			await act(async () => await jest.runAllTimers());
 			// serves
-			fireEvent.press(getByLabelText("serves picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "4"); // change the value
+			await fireEvent.press(getByLabelText("serves picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "4"); // change the value
 			await act(async () => await jest.runAllTimers());
-			fireEvent.press(getByText("Save"));
+			await fireEvent.press(getByText("Save"));
 			// ingredient 1
-			fireEvent.press(getByText("Add ingredient"));
-			fireEvent.changeText(getByPlaceholderText("Ingredient 1"), "Bacon rasher - thick cut");
-			fireEvent.changeText(getByPlaceholderText("Qty"), "2");
-			fireEvent.press(getByLabelText("ingredient1 unit picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "each"); // change the value
+			await fireEvent.press(getByText("Add ingredient"));
+			await fireEvent.changeText(getByPlaceholderText("Ingredient 1"), "Bacon rasher - thick cut");
+			await fireEvent.changeText(getByPlaceholderText("Qty"), "2");
+			await fireEvent.press(getByLabelText("ingredient1 unit picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "each"); // change the value
 			await act(async () => await jest.runAllTimers());
 			// ingredient 2
-			fireEvent.press(getByText("Add ingredient"));
-			fireEvent.changeText(getByPlaceholderText("Ingredient 2"), "Eggs");
-			fireEvent.changeText(queryAllByPlaceholderText("Qty")[1], "7");
-			fireEvent.press(getByLabelText("ingredient2 unit picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "fl oz"); // change the value
+			await fireEvent.press(getByText("Add ingredient"));
+			await fireEvent.changeText(getByPlaceholderText("Ingredient 2"), "Eggs");
+			await fireEvent.changeText(queryAllByPlaceholderText("Qty")[1], "7");
+			await fireEvent.press(getByLabelText("ingredient2 unit picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "fl oz"); // change the value
 			await act(async () => await jest.runAllTimers());
 			// ingredient 3
-			fireEvent.press(getByText("Add ingredient"));
-			fireEvent.changeText(getByPlaceholderText("Ingredient 3"), "Toast");
-			fireEvent.changeText(queryAllByPlaceholderText("Qty")[2], "10");
-			fireEvent.press(getByLabelText("ingredient3 unit picker")); // open the picker
-			fireEvent(getByTestId("iosPicker"), "onValueChange", "g"); // change the value
+			await fireEvent.press(getByText("Add ingredient"));
+			await fireEvent.changeText(getByPlaceholderText("Ingredient 3"), "Toast");
+			await fireEvent.changeText(queryAllByPlaceholderText("Qty")[2], "10");
+			await fireEvent.press(getByLabelText("ingredient3 unit picker")); // open the picker
+			await fireEvent(getByTestId("iosPicker"), "onValueChange", "g"); // change the value
 			await act(async () => await jest.runAllTimers());
 			// instruction 1
-			fireEvent.press(getByText("Add instruction"));
-			fireEvent.changeText(getByPlaceholderText("Instructions: step 1"), "Fry the bacon");
+			await fireEvent.press(getByText("Add instruction"));
+			await fireEvent.changeText(getByPlaceholderText("Instructions: step 1"), "Fry the bacon");
 			// instruction 2
-			fireEvent.press(getByText("Add instruction"));
-			fireEvent.changeText(getByPlaceholderText("Instructions: step 2"), "Poach the eggs");
+			await fireEvent.press(getByText("Add instruction"));
+			await fireEvent.changeText(getByPlaceholderText("Instructions: step 2"), "Poach the eggs");
 			// instruction 3
-			fireEvent.press(getByText("Add instruction"));
-			fireEvent.changeText(getByPlaceholderText("Instructions: step 3"), "Toast the toast");
+			await fireEvent.press(getByText("Add instruction"));
+			await fireEvent.changeText(getByPlaceholderText("Instructions: step 3"), "Toast the toast");
 			// instruction 4
-			fireEvent.press(getByText("Add instruction"));
-			fireEvent.changeText(
+			await fireEvent.press(getByText("Add instruction"));
+			await fireEvent.changeText(
 				getByPlaceholderText("Instructions: step 4"),
 				"Put the eggs on the toast and serve with the bacon"
 			);
 			// submit
-			await act(async () => fireEvent.press(getByText("Submit")));
+			await act(async () => await fireEvent.press(getByText("Submit")));
 			expect(postRecipe).toHaveBeenCalledWith(
 				22, // chefId
 				"mockAuthToken",
@@ -549,7 +546,7 @@ describe("New Recipe page", () => {
 
 		test("an interrupted save switches the form to Finalize Recipe", async () => {
 			NetInfo.setReturnValue(false);
-			await act(async () => fireEvent.press(getByText("Submit")));
+			await act(async () => await fireEvent.press(getByText("Submit")));
 			await waitFor(() => expect(getByText("Finalize Recipe")).toBeTruthy());
 			NetInfo.setReturnValue(true);
 		});
@@ -585,9 +582,7 @@ describe("New Recipe page", () => {
 			const storedRecipe =
 				// eslint-disable-next-line quotes
 				'{"newRecipeDetails":{"recipeId":null,"instructions":[{"id":"inst1","text":"step 1","image":""},{"id":"inst2","text":"step 2","image":"file:///data/user/0/host.exp.exponent/cache/ExperienceData/%2540pothers%252Frecipe-share/ImagePicker/d138f30a-0b57-475c-a1ed-3c99307c58c7.jpg"},{"id":"inst3","text":"step 3","image":""},{"id":"inst4","text":"step 4","image":"file:///data/user/0/host.exp.exponent/cache/ExperienceData/%2540pothers%252Frecipe-share/ImagePicker/e0938290-655c-4361-96a1-c580bab2567d.jpg"},{"id":"inst5","text":"step 5","image":"file:///data/user/0/host.exp.exponent/cache/ExperienceData/%2540pothers%252Frecipe-share/ImagePicker/7b2c7e95-0d7f-4aa6-843c-c95441d099b4.jpg"},{"id":"inst6","text":"step 6","image":""}],"ingredients":[{"name":"Chicken","quantity":"1","unit":"Oz"},{"name":"Brown rice","quantity":"1","unit":"cup"}],"difficulty":"4","times":{"prepTime":15,"cookTime":75,"totalTime":90},"filter_settings":{"Breakfast":false,"Lunch":true,"Dinner":false,"Chicken":true,"Red meat":false,"Seafood":false,"Vegetarian":false,"Salad":false,"Vegan":false,"Soup":true,"Dessert":false,"Side":true,"Whole 30":false,"Paleo":true,"Freezer meal":false,"Keto":false,"Weeknight":false,"Weekend":true,"Gluten free":false,"Bread":true,"Dairy free":false,"White meat":false},"cuisine":"American","serves":"3","acknowledgement":"The food lab","acknowledgementLink":"https://www.amazon.com/Food-Lab-Cooking-Through-Science/dp/0393081087/ref=sr_1_2?dchild=1&keywords=the+food+lab&qid=1618170711&sr=8-2","description":"I love this recipe","showBlogPreview":false,"name":"My test short recipe","primaryImages":[{"canceled":false,"width":2108,"type":"image","uri":"file:///data/user/0/host.exp.exponent/cache/ExperienceData/%2540pothers%252Frecipe-share/ImagePicker/05436971-9a5c-463e-a922-b73b9ef1e849.jpg","height":1581},{"canceled":false,"width":2772,"type":"image","uri":"file:///data/user/0/host.exp.exponent/cache/ExperienceData/%2540pothers%252Frecipe-share/ImagePicker/0a24dd3e-6cc7-47f2-9d4b-5ffa8b3d9ca6.jpg","height":2080}]},"instructionHeights":[54.477141767229355,54.477141767229355,54.477141767229355,54.477141767229355,54.477141767229355,54.477141767229355],"averageInstructionHeight":54.47714176722935}';
-			AsyncStorage.getItem.mockImplementation((key, callback) => {
-				callback(null, storedRecipe);
-			});
+			AsyncStorage.getItem.mockImplementation(() => Promise.resolve(storedRecipe));
 
 			const store = configureStore({
 				reducer: {
@@ -604,7 +599,7 @@ describe("New Recipe page", () => {
 					is_admin: false,
 				})
 			);
-			const { queryAllByTestId, getByText } = render(
+			const { queryAllByTestId, getByText } = await render(
 				<Provider store={store}>
 					<NewRecipe
 						navigation={{
@@ -618,7 +613,7 @@ describe("New Recipe page", () => {
 			);
 			await waitFor(() => expect(queryAllByTestId("activityIndicator").length).toEqual(0));
 			// submit
-			await act(async () => fireEvent.press(getByText("Submit")));
+			await act(async () => await fireEvent.press(getByText("Submit")));
 			expect(postRecipe).toHaveBeenCalledWith(
 				22, // chefId
 				"mockAuthToken",

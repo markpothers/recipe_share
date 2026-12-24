@@ -1,6 +1,6 @@
 import { act, fireEvent, waitFor } from "@testing-library/react-native";
 
-import type { ReactTestInstance } from "react-test-renderer";
+import type { TestInstance } from "test-renderer";
 
 /**
  * Custom test utilities to simplify React Native testing with proper act wrapping
@@ -8,7 +8,7 @@ import type { ReactTestInstance } from "react-test-renderer";
 
 // Type definitions
 type AssertionFunction = () => void | Promise<void>;
-type QueryAllFunction = (testId: string) => ReactTestInstance[];
+type QueryAllFunction = (testId: string) => TestInstance[];
 type NavigationMock = jest.MockedFunction<(screen: string, params?: Record<string, unknown>) => void>;
 type StorageMock = jest.MockedFunction<(key: string, value?: string | (() => void)) => void>;
 type ApiMock = jest.MockedFunction<(...args: unknown[]) => unknown>;
@@ -23,9 +23,9 @@ export const actAndWait = async (action: () => Promise<void> | void, assertion?:
 	}
 };
 
-export const pressAndWait = async (element: ReactTestInstance, assertion?: AssertionFunction): Promise<void> => {
+export const pressAndWait = async (element: TestInstance, assertion?: AssertionFunction): Promise<void> => {
 	await act(async () => {
-		fireEvent.press(element);
+		await fireEvent.press(element);
 	});
 	if (assertion) {
 		await waitFor(assertion);
@@ -33,12 +33,12 @@ export const pressAndWait = async (element: ReactTestInstance, assertion?: Asser
 };
 
 export const changeTextAndWait = async (
-	element: ReactTestInstance,
+	element: TestInstance,
 	text: string,
 	assertion?: AssertionFunction
 ): Promise<void> => {
 	await act(async () => {
-		fireEvent.changeText(element, text);
+		await fireEvent.changeText(element, text);
 	});
 	if (assertion) {
 		await waitFor(assertion);
@@ -46,13 +46,13 @@ export const changeTextAndWait = async (
 };
 
 export const triggerEventAndWait = async (
-	element: ReactTestInstance,
+	element: TestInstance,
 	eventName: string,
 	value: unknown,
 	assertion?: AssertionFunction
 ): Promise<void> => {
 	await act(async () => {
-		fireEvent(element, eventName, value);
+		await fireEvent(element, eventName, value);
 	});
 	if (assertion) {
 		await waitFor(assertion);
@@ -107,21 +107,21 @@ export const expectApiCallCount = (mockApi: ApiMock, count: number): void => {
 };
 
 // Element assertion utilities
-export const expectElementExists = (element: ReactTestInstance | null): void => {
+export const expectElementExists = (element: TestInstance | null): void => {
 	expect(element).toBeTruthy();
 };
 
-export const expectElementCount = (elements: ReactTestInstance[], count: number): void => {
+export const expectElementCount = (elements: TestInstance[], count: number): void => {
 	expect(elements.length).toEqual(count);
 };
 
-export const expectElementProp = (element: ReactTestInstance, prop: string, value: unknown): void => {
+export const expectElementProp = (element: TestInstance, prop: string, value: unknown): void => {
 	expect(element.props[prop]).toEqual(value);
 };
 
 // Complex interaction patterns
 export const pressAndExpectNavigation = async (
-	element: ReactTestInstance,
+	element: TestInstance,
 	mockNavigate: NavigationMock,
 	screen: string,
 	params?: Record<string, unknown>
@@ -132,8 +132,8 @@ export const pressAndExpectNavigation = async (
 };
 
 export const pressAndExpectOfflineMessage = async (
-	element: ReactTestInstance,
-	getByTestId: (testId: string) => ReactTestInstance
+	element: TestInstance,
+	getByTestId: (testId: string) => TestInstance
 ): Promise<void> => {
 	await pressAndWait(element, () => {
 		expectElementExists(getByTestId("offlineMessage"));
@@ -141,13 +141,13 @@ export const pressAndExpectOfflineMessage = async (
 };
 
 export const searchAndWaitForResults = async (
-	searchInput: ReactTestInstance,
+	searchInput: TestInstance,
 	searchText: string,
 	queryByTestIdFunc: QueryAllFunction,
 	expectedCount: number
 ): Promise<void> => {
 	await act(async () => {
-		fireEvent.changeText(searchInput, searchText);
+		await fireEvent.changeText(searchInput, searchText);
 	});
 	await waitFor(() => {
 		expect(queryByTestIdFunc("recipeCard").length).toEqual(expectedCount);
@@ -156,12 +156,12 @@ export const searchAndWaitForResults = async (
 
 // Filter interaction patterns
 export const openFiltersAndWait = async (
-	filterButton: ReactTestInstance,
-	getByTextFunc: (text: string) => ReactTestInstance,
+	filterButton: TestInstance,
+	getByTextFunc: (text: string) => TestInstance,
 	expectedText: string
 ): Promise<void> => {
 	await act(async () => {
-		fireEvent.press(filterButton);
+		await fireEvent.press(filterButton);
 	});
 	await waitFor(() => {
 		expect(getByTextFunc(expectedText)).toBeTruthy();
@@ -169,27 +169,27 @@ export const openFiltersAndWait = async (
 };
 
 export const selectFilterAndWait = async (
-	filterElement: ReactTestInstance,
+	filterElement: TestInstance,
 	assertion?: AssertionFunction
 ): Promise<void> => {
 	await pressAndWait(filterElement, assertion);
 };
 
 export const openPickerAndSelect = async (
-	pickerButton: ReactTestInstance,
-	getByTestIdFunc: (testId: string) => ReactTestInstance,
+	pickerButton: TestInstance,
+	getByTestIdFunc: (testId: string) => TestInstance,
 	pickerId: string,
 	value: unknown
 ): Promise<void> => {
 	await act(async () => {
-		fireEvent.press(pickerButton);
+		await fireEvent.press(pickerButton);
 	});
 	await waitFor(() => {
 		expect(getByTestIdFunc(pickerId)).toBeTruthy();
 	});
 
 	await act(async () => {
-		fireEvent(getByTestIdFunc(pickerId), "onValueChange", value);
+		await fireEvent(getByTestIdFunc(pickerId), "onValueChange", value);
 	});
 
 	await runTimersAndWait();
@@ -197,28 +197,28 @@ export const openPickerAndSelect = async (
 
 // Recipe interaction patterns
 export const likeRecipeAndWait = async (
-	likeButton: ReactTestInstance,
+	likeButton: TestInstance,
 	assertion?: AssertionFunction
 ): Promise<void> => {
 	await pressAndWait(likeButton, assertion);
 };
 
 export const shareRecipeAndWait = async (
-	shareButton: ReactTestInstance,
+	shareButton: TestInstance,
 	assertion?: AssertionFunction
 ): Promise<void> => {
 	await pressAndWait(shareButton, assertion);
 };
 
 export const commentOnRecipeAndWait = async (
-	commentButton: ReactTestInstance,
+	commentButton: TestInstance,
 	assertion?: AssertionFunction
 ): Promise<void> => {
 	await pressAndWait(commentButton, assertion);
 };
 
 // Count assertion utilities
-export const expectCountChange = (countElement: ReactTestInstance, expectedCount: number): void => {
+export const expectCountChange = (countElement: TestInstance, expectedCount: number): void => {
 	expect(countElement.props.children).toEqual(expectedCount);
 };
 
@@ -239,12 +239,12 @@ export const expectLogoutNavigation = (mockNavigate: NavigationMock): void => {
 };
 
 export const pressAndExpectClosing = async (
-	element: ReactTestInstance,
+	element: TestInstance,
 	queryFunction: QueryAllFunction,
 	searchText: string
 ): Promise<void> => {
 	await act(async () => {
-		fireEvent.press(element);
+		await fireEvent.press(element);
 	});
 	await waitFor(() => {
 		expect(queryFunction(searchText).length).toEqual(0);
@@ -252,13 +252,13 @@ export const pressAndExpectClosing = async (
 };
 
 export const pressAndWaitForResults = async (
-	element: ReactTestInstance,
+	element: TestInstance,
 	queryFunction: QueryAllFunction,
 	testId: string,
 	expectedCount: number
 ): Promise<void> => {
 	await act(async () => {
-		fireEvent.press(element);
+		await fireEvent.press(element);
 	});
 	await waitFor(() => {
 		expect(queryFunction(testId).length).toEqual(expectedCount);

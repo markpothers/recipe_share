@@ -34,25 +34,25 @@ describe("Recipe Card", () => {
 	// 	}, 100)
 	// })
 
-	test("can be rendered using typical props and matches its previous image - 1", () => {
-		const { toJSON } = render(<RecipeCard {...recipeList[0]} />);
+	test("can be rendered using typical props and matches its previous image - 1", async () => {
+		const { toJSON } = await render(<RecipeCard {...recipeList[0]} />);
 		expect(toJSON()).toMatchSnapshot()
 	})
 
-	test("has a like button that can be pressed and calls to like recipe", () => {
+	test("has a like button that can be pressed and calls to like recipe", async () => {
 		const mockFn = jest.fn()
-		const { getByTestId } = render(<RecipeCard {...recipeList[0]} likeRecipe={mockFn} renderOfflineMessage={[]} />);
+		const { getByTestId } = await render(<RecipeCard {...recipeList[0]} likeRecipe={mockFn} renderOfflineMessage={[]} />);
 		const likeButton = getByTestId("likeButton")
-		fireEvent.press(likeButton)
+		await fireEvent.press(likeButton)
 		expect(mockFn).toHaveBeenCalled()
 		expect(mockFn).toHaveBeenCalledWith(recipeList[0].id)
 	})
 
-	test("has a comment button that can be pressed and calls to navigate to the recipe", () => {
+	test("has a comment button that can be pressed and calls to navigate to the recipe", async () => {
 		const mockFn = jest.fn()
-		const { getByTestId } = render(<RecipeCard {...recipeList[0]} navigateToRecipeDetails={mockFn} renderOfflineMessage={[]} />);
+		const { getByTestId } = await render(<RecipeCard {...recipeList[0]} navigateToRecipeDetails={mockFn} renderOfflineMessage={[]} />);
 		const likeButton = getByTestId("recipeNameButton")
-		fireEvent.press(likeButton)
+		await fireEvent.press(likeButton)
 		expect(mockFn).toHaveBeenCalled()
 		expect(mockFn).toHaveBeenCalledWith(recipeList[0].id)
 	})

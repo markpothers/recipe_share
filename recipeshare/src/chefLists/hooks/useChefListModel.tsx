@@ -338,25 +338,23 @@ export const useChefListModel = (
 				if (getErrorName(e) === "Logout") {
 					navigation.navigate("ProfileCover", { screen: "Profile", params: { logout: true } });
 				}
-				AsyncStorage.getItem("localChefDetails", (err, res) => {
-					if (res != null) {
-						const parsed = JSON.parse(res) as unknown;
-						const localChefDetails = Array.isArray(parsed) ? parsed.filter(isChefDetails) : [];
-						const thisChefDetails = localChefDetails.find((details) => details.chef.id === chefID);
-						if (thisChefDetails) {
-							dispatch(storeChefDetails({ chefID: `chef${thisChefDetails.chef.id}`, chef_details: thisChefDetails }));
-							setAwaitingServer(false);
-							navigation.push("ChefDetails", { chefID: chefID });
-						} else {
-							setChefsICantGet((state) => [...state, chefID]);
-							setAwaitingServer(false);
-						}
+				const res = await AsyncStorage.getItem("localChefDetails");
+				if (res != null) {
+					const parsed = JSON.parse(res) as unknown;
+					const localChefDetails = Array.isArray(parsed) ? parsed.filter(isChefDetails) : [];
+					const thisChefDetails = localChefDetails.find((details) => details.chef.id === chefID);
+					if (thisChefDetails) {
+						dispatch(storeChefDetails({ chefID: `chef${thisChefDetails.chef.id}`, chef_details: thisChefDetails }));
+						setAwaitingServer(false);
+						navigation.push("ChefDetails", { chefID: chefID });
 					} else {
 						setChefsICantGet((state) => [...state, chefID]);
 						setAwaitingServer(false);
 					}
-				});
-				setAwaitingServer(false);
+				} else {
+					setChefsICantGet((state) => [...state, chefID]);
+					setAwaitingServer(false);
+				}
 			}
 		},
 		[dispatch, loggedInChef.auth_token, loggedInChef.id, navigation]

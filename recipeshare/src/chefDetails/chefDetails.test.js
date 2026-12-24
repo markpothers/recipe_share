@@ -129,7 +129,7 @@ describe("ChefDetails", () => {
 	});
 
 	test("renders with chef details and sets header options", async () => {
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<ChefDetails navigation={navigation} route={route} />
 			</Provider>
@@ -141,7 +141,7 @@ describe("ChefDetails", () => {
 	});
 
 	test("follows chef from dynamic menu", async () => {
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<ChefDetails navigation={navigation} route={route} />
 			</Provider>
@@ -150,19 +150,19 @@ describe("ChefDetails", () => {
 		await waitFor(() => expect(navigation.setOptions).toHaveBeenCalled());
 		const headerConfig = navigation.setOptions.mock.calls[0][0];
 
-		act(() => {
+		await act(() => {
 			const headerRight = headerConfig.headerRight();
 			headerRight.props.buttonAction();
 		});
 
 		await waitFor(() => expect(getByText("Follow chef")).toBeTruthy());
-		fireEvent.press(getByText("Follow chef"));
+		await fireEvent.press(getByText("Follow chef"));
 
 		await waitFor(() => expect(postFollow).toHaveBeenCalledWith(22, 1, "mockAuthToken"));
 	});
 
 	test("navigates to NewRecipe from dynamic menu", async () => {
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<ChefDetails navigation={navigation} route={route} />
 			</Provider>
@@ -171,13 +171,13 @@ describe("ChefDetails", () => {
 		await waitFor(() => expect(navigation.setOptions).toHaveBeenCalled());
 		const headerConfig = navigation.setOptions.mock.calls[0][0];
 
-		act(() => {
+		await act(() => {
 			const headerRight = headerConfig.headerRight();
 			headerRight.props.buttonAction();
 		});
 
 		await waitFor(() => expect(getByText("Create new recipe")).toBeTruthy());
-		fireEvent.press(getByText("Create new recipe"));
+		await fireEvent.press(getByText("Create new recipe"));
 		expect(navigation.navigate).toHaveBeenCalledWith("NewRecipe");
 	});
 
@@ -193,7 +193,7 @@ describe("ChefDetails", () => {
 			})
 		);
 
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<ChefDetails navigation={navigation} route={route} />
 			</Provider>
@@ -202,20 +202,20 @@ describe("ChefDetails", () => {
 		await waitFor(() => expect(navigation.setOptions).toHaveBeenCalled());
 		const headerConfig = navigation.setOptions.mock.calls[0][0];
 
-		act(() => {
+		await act(() => {
 			const headerRight = headerConfig.headerRight();
 			headerRight.props.buttonAction();
 		});
 
 		await waitFor(() => expect(getByText("Stop following chef")).toBeTruthy());
-		fireEvent.press(getByText("Stop following chef"));
+		await fireEvent.press(getByText("Stop following chef"));
 		await waitFor(() => expect(destroyFollow).toHaveBeenCalledWith(22, 1, "mockAuthToken"));
 	});
 
 	test("shows offline message when follow is attempted offline", async () => {
 		NetInfo.setReturnValue(false);
 
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<ChefDetails navigation={navigation} route={route} />
 			</Provider>
@@ -224,12 +224,12 @@ describe("ChefDetails", () => {
 		await waitFor(() => expect(navigation.setOptions).toHaveBeenCalled());
 		const headerConfig = navigation.setOptions.mock.calls[0][0];
 
-		act(() => {
+		await act(() => {
 			const headerRight = headerConfig.headerRight();
 			headerRight.props.buttonAction();
 		});
 
-		fireEvent.press(getByText("Follow chef"));
+		await fireEvent.press(getByText("Follow chef"));
 
 		await waitFor(() =>
 			expect(getByText("Sorry, can't do that right now.\nYou appear to be offline.")).toBeTruthy()
@@ -239,7 +239,7 @@ describe("ChefDetails", () => {
 	test("navigates to logout flow when follow request throws Logout", async () => {
 		postFollow.mockRejectedValue({ name: "Logout" });
 
-		const { getByText } = render(
+		const { getByText } = await render(
 			<Provider store={store}>
 				<ChefDetails navigation={navigation} route={route} />
 			</Provider>
@@ -248,12 +248,12 @@ describe("ChefDetails", () => {
 		await waitFor(() => expect(navigation.setOptions).toHaveBeenCalled());
 		const headerConfig = navigation.setOptions.mock.calls[0][0];
 
-		act(() => {
+		await act(() => {
 			const headerRight = headerConfig.headerRight();
 			headerRight.props.buttonAction();
 		});
 
-		fireEvent.press(getByText("Follow chef"));
+		await fireEvent.press(getByText("Follow chef"));
 
 		await waitFor(() =>
 			expect(navigation.navigate).toHaveBeenCalledWith("ProfileCover", {
@@ -264,7 +264,7 @@ describe("ChefDetails", () => {
 	});
 
 	test("renders fallback container when chef details are missing", async () => {
-		const { queryByText } = render(
+		const { queryByText } = await render(
 			<Provider store={store}>
 				<ChefDetails navigation={navigation} route={{ params: { chefID: 999 } }} />
 			</Provider>

@@ -1,0 +1,94 @@
+diff --git a/node_modules/eslint-plugin-react-native/lib/rules/no-single-element-style-arrays.js b/node_modules/eslint-plugin-react-native/lib/rules/no-single-element-style-arrays.js
+index ce43bc9..6541b12 100644
+--- a/node_modules/eslint-plugin-react-native/lib/rules/no-single-element-style-arrays.js
++++ b/node_modules/eslint-plugin-react-native/lib/rules/no-single-element-style-arrays.js
+@@ -25,7 +25,8 @@ module.exports = {
+           'Single element style arrays are not necessary and cause unnecessary re-renders',
+         fix(fixer) {
+           const realStyleNode = JSXExpressionNode.value.expression.elements[0];
+-          const styleSource = context.getSourceCode().getText(realStyleNode);
++          const sc = context.sourceCode || context.getSourceCode();
++          const styleSource = sc.getText(realStyleNode);
+           return fixer.replaceText(JSXExpressionNode.value.expression, styleSource);
+         },
+       });
+diff --git a/node_modules/eslint-plugin-react-native/lib/rules/no-unused-styles.js b/node_modules/eslint-plugin-react-native/lib/rules/no-unused-styles.js
+index 90f806c..13a22e7 100644
+--- a/node_modules/eslint-plugin-react-native/lib/rules/no-unused-styles.js
++++ b/node_modules/eslint-plugin-react-native/lib/rules/no-unused-styles.js
+@@ -27,7 +27,7 @@ const create = Components.detect((context, components) => {
+             node.key.name,
+           ].join('');
+ 
+-          context.report(node, message);
++          context.report({ node, message });
+         });
+       }
+     });
+diff --git a/node_modules/eslint-plugin-react-native/lib/rules/sort-styles.js b/node_modules/eslint-plugin-react-native/lib/rules/sort-styles.js
+index e2be029..d75d72f 100644
+--- a/node_modules/eslint-plugin-react-native/lib/rules/sort-styles.js
++++ b/node_modules/eslint-plugin-react-native/lib/rules/sort-styles.js
+@@ -30,7 +30,7 @@ function create(context) {
+   const { ignoreStyleProperties } = options;
+   const isValidOrder = order === 'asc' ? (a, b) => a <= b : (a, b) => a >= b;
+ 
+-  const sourceCode = context.getSourceCode();
++  const sourceCode = context.sourceCode || context.getSourceCode();
+ 
+   function sort(array) {
+     return [].concat(array).sort((a, b) => {
+diff --git a/node_modules/eslint-plugin-react-native/lib/rules/split-platform-components.js b/node_modules/eslint-plugin-react-native/lib/rules/split-platform-components.js
+index 31ce486..cd85e0b 100644
+--- a/node_modules/eslint-plugin-react-native/lib/rules/split-platform-components.js
++++ b/node_modules/eslint-plugin-react-native/lib/rules/split-platform-components.js
+@@ -44,11 +44,11 @@ function create(context) {
+       const propName = getName(node);
+ 
+       if (propName.includes('IOS') && !filename.match(iosPathRegex)) {
+-        context.report(node, containsAndroidAndIOS ? conflictMessage : iosMessage);
++        context.report({ node, message: containsAndroidAndIOS ? conflictMessage : iosMessage });
+       }
+ 
+       if (propName.includes('Android') && !filename.match(androidPathRegex)) {
+-        context.report(node, containsAndroidAndIOS ? conflictMessage : androidMessage);
++        context.report({ node, message: containsAndroidAndIOS ? conflictMessage : androidMessage });
+       }
+     });
+   }
+@@ -71,7 +71,7 @@ function create(context) {
+       }
+     },
+     'Program:exit': function () {
+-      const filename = context.getFilename();
++      const filename = context.filename || context.getFilename();
+       reportErrors(reactComponents, filename);
+     },
+   };
+diff --git a/node_modules/eslint-plugin-react-native/lib/util/Components.js b/node_modules/eslint-plugin-react-native/lib/util/Components.js
+index f744d52..fa04ee6 100644
+--- a/node_modules/eslint-plugin-react-native/lib/util/Components.js
++++ b/node_modules/eslint-plugin-react-native/lib/util/Components.js
+@@ -100,7 +100,7 @@ Components.prototype.length = function () {
+ };
+ 
+ function componentRule(rule, context, _node) {
+-  const sourceCode = context.getSourceCode();
++  const sourceCode = context.sourceCode || context.getSourceCode();
+   const components = new Components();
+ 
+   // Utilities for component detection
+diff --git a/node_modules/eslint-plugin-react-native/lib/util/stylesheet.js b/node_modules/eslint-plugin-react-native/lib/util/stylesheet.js
+index 09811e9..255e9de 100644
+--- a/node_modules/eslint-plugin-react-native/lib/util/stylesheet.js
++++ b/node_modules/eslint-plugin-react-native/lib/util/stylesheet.js
+@@ -86,8 +86,7 @@ StyleSheets.prototype.getObjectExpressions = function () {
+ };
+ 
+ let currentContent;
+-const getSourceCode = (node) => currentContent
+-  .getSourceCode(node)
++const getSourceCode = (node) => (currentContent.sourceCode || currentContent.getSourceCode())
+   .getText(node);
+ 
+ const getStyleSheetObjectNames = (settings) => settings['react-native/style-sheet-object-names'] || ['StyleSheet'];

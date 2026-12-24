@@ -88,10 +88,18 @@ export default connect(
 		};
 
 		populateBoxes = () => {
-			this.props.username == "" ? this.updateChef(this.props.chef.username, "username") : null;
-			this.props.e_mail == "" ? this.updateChef(this.props.loggedInChef.e_mail, "e_mail") : null;
-			this.props.profile_text == "" ? this.updateChef(this.props.chef.profile_text, "profile_text") : null;
-			this.props.country == "United States" ? this.updateChef(this.props.chef.country, "country") : null;
+			if (this.props.username == "") {
+				this.updateChef(this.props.chef.username, "username");
+			}
+			if (this.props.e_mail == "") {
+				this.updateChef(this.props.loggedInChef.e_mail, "e_mail");
+			}
+			if (this.props.profile_text == "") {
+				this.updateChef(this.props.chef.profile_text, "profile_text");
+			}
+			if (this.props.country == "United States") {
+				this.updateChef(this.props.chef.country, "country");
+			}
 		};
 
 		renderUsernameError = () => {
@@ -256,7 +264,7 @@ export default connect(
 								);
 								this.props.clearNewUserDetails();
 								delete updatedChef.auth_token;
-								AsyncStorage.setItem("chef", JSON.stringify(updatedChef), () => {
+								AsyncStorage.setItem("chef", JSON.stringify(updatedChef)).then(() => {
 									this.props.chefUpdated(true);
 								});
 							} else {

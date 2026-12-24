@@ -21,7 +21,7 @@ describe("OfflineMessage", () => {
 	});
 
 	test("renders and closes itself after a timeout with the default time", async () => {
-		render(
+		await render(
 			<OfflineMessage
 				clearOfflineMessage={mockClearOfflineMessage}
 				message={"Sorry, you can't do that right now, you appear to be offline"}
@@ -35,7 +35,7 @@ describe("OfflineMessage", () => {
 	});
 
 	test("renders and closes itself after a timeout with a specified delay", async () => {
-		render(
+		await render(
 			<OfflineMessage
 				clearOfflineMessage={mockClearOfflineMessage}
 				message={"Sorry, you can't do that right now, you appear to be offline"}
@@ -49,8 +49,8 @@ describe("OfflineMessage", () => {
 		expect(mockClearOfflineMessage).toHaveBeenCalledTimes(1);
 	});
 
-	test("renders with an action button", () => {
-		const { toJSON, getAllByRole, getByText } = render(
+	test("renders with an action button", async () => {
+		const { toJSON, getAllByRole, getByText } = await render(
 			<OfflineMessage
 				clearOfflineMessage={mockClearOfflineMessage}
 				message={"Sorry, you can't do that right now, you appear to be offline"}
@@ -61,12 +61,12 @@ describe("OfflineMessage", () => {
 		expect(toJSON()).toMatchSnapshot();
 		const buttons = getAllByRole("button");
 		expect(buttons.length).toEqual(1);
-		fireEvent.press(getByText("Sorry, you can't do that right now, you appear to be offline"));
+		await fireEvent.press(getByText("Sorry, you can't do that right now, you appear to be offline"));
 		expect(mockAction).toHaveBeenCalledTimes(1);
 	});
 
-	test("renders without an action button", () => {
-		const { toJSON, queryByRole } = render(
+	test("renders without an action button", async () => {
+		const { toJSON, queryByRole } = await render(
 			<OfflineMessage
 				clearOfflineMessage={mockClearOfflineMessage}
 				message={"Sorry, you can't do that right now, you appear to be offline"}
@@ -78,8 +78,8 @@ describe("OfflineMessage", () => {
 		expect(buttons).toBeNull();
 	});
 
-	test("renders with diagnostics when diagnostics is a string", () => {
-		const { toJSON, getByText } = render(
+	test("renders with diagnostics when diagnostics is a string", async () => {
+		const { toJSON, getByText } = await render(
 			<OfflineMessage
 				clearOfflineMessage={mockClearOfflineMessage}
 				message={"Network error occurred"}
@@ -92,9 +92,9 @@ describe("OfflineMessage", () => {
 		expect(getByText("\"Connection timeout\"")).toBeTruthy(); // JSON.stringify adds quotes
 	});
 
-	test("renders with diagnostics when diagnostics is an object", () => {
+	test("renders with diagnostics when diagnostics is an object", async () => {
 		const diagnosticsError = new Error("Network connection failed");
-		const { toJSON, getByText } = render(
+		const { toJSON, getByText } = await render(
 			<OfflineMessage
 				clearOfflineMessage={mockClearOfflineMessage}
 				message={"Network error occurred"}
@@ -107,8 +107,8 @@ describe("OfflineMessage", () => {
 		expect(getByText(JSON.stringify(diagnosticsError))).toBeTruthy();
 	});
 
-	test("does not render diagnostics when diagnostics is not string or object", () => {
-		const { toJSON, queryByText } = render(
+	test("does not render diagnostics when diagnostics is not string or object", async () => {
+		const { toJSON, queryByText } = await render(
 			<OfflineMessage
 				clearOfflineMessage={mockClearOfflineMessage}
 				message={"Network error occurred"}
@@ -120,8 +120,8 @@ describe("OfflineMessage", () => {
 		expect(queryByText("123")).toBeNull();
 	});
 
-	test("does not render diagnostics when diagnostics is null", () => {
-		const { toJSON, getByText } = render(
+	test("does not render diagnostics when diagnostics is null", async () => {
+		const { toJSON, getByText } = await render(
 			<OfflineMessage
 				clearOfflineMessage={mockClearOfflineMessage}
 				message={"Network error occurred"}
@@ -134,22 +134,22 @@ describe("OfflineMessage", () => {
 		// Should not render any diagnostics
 	});
 
-	test("has correct testID for accessibility", () => {
-		const { getByTestId } = render(
+	test("has correct testID for accessibility", async () => {
+		const { getByTestId } = await render(
 			<OfflineMessage clearOfflineMessage={mockClearOfflineMessage} message={"Test message"} topOffset={"10%"} />
 		);
 		expect(getByTestId("offlineMessage")).toBeTruthy();
 	});
 
-	test("handles empty message gracefully", () => {
-		const { toJSON } = render(
+	test("handles empty message gracefully", async () => {
+		const { toJSON } = await render(
 			<OfflineMessage clearOfflineMessage={mockClearOfflineMessage} message={""} topOffset={"10%"} />
 		);
 		expect(toJSON()).toMatchSnapshot();
 	});
 
-	test("handles different topOffset values", () => {
-		const { toJSON } = render(
+	test("handles different topOffset values", async () => {
+		const { toJSON } = await render(
 			<OfflineMessage clearOfflineMessage={mockClearOfflineMessage} message={"Test message"} topOffset={"50%"} />
 		);
 		expect(toJSON()).toMatchSnapshot();

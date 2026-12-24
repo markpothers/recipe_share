@@ -9,7 +9,7 @@ export const postChef = async (
 	password_confirmation: string,
 	country: string,
 	image_url: string,
-	profile_text: String
+	profile_text: string
 ): Promise<boolean> => {
 	const imageBase64 = await getBase64FromFile(image_url);
 

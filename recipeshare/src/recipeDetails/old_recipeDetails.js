@@ -383,25 +383,28 @@ export default connect(
 							});
 						}
 						// console.log('looking for local chefs')
-						AsyncStorage.getItem("localChefDetails", (err, res) => {
-							if (res != null) {
-								// console.log('found some local chefs')
-								let localChefDetails = JSON.parse(res);
-								let thisChefDetails = localChefDetails.find(
-									(chefDetails) => chefDetails.chef.id === chefID
-								);
-								if (thisChefDetails) {
-									this.props.storeChefDetails(thisChefDetails);
-									this.setState({ awaitingServer: false }, () => {
-										this.props.navigation.navigate("ChefDetails", { chefID: chefID });
-									});
+						AsyncStorage.getItem("localChefDetails")
+							.then((res) => {
+								if (res != null) {
+									let localChefDetails = JSON.parse(res);
+									let thisChefDetails = localChefDetails.find(
+										(chefDetails) => chefDetails.chef.id === chefID
+									);
+									if (thisChefDetails) {
+										this.props.storeChefDetails(thisChefDetails);
+										this.setState({ awaitingServer: false }, () => {
+											this.props.navigation.navigate("ChefDetails", { chefID: chefID });
+										});
+									} else {
+										this.setState({ renderOfflineMessage: true, offlineDiagnostics: res });
+									}
 								} else {
-									this.setState({ renderOfflineMessage: true, offlineDiagnostics: res });
+									this.setState({ renderOfflineMessage: true, offlineDiagnostics: "" });
 								}
-							} else {
+							})
+							.catch((err) => {
 								this.setState({ renderOfflineMessage: true, offlineDiagnostics: err });
-							}
-						});
+							});
 					}
 					this.setState({ awaitingServer: false });
 				}

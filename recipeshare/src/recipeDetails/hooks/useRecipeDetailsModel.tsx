@@ -153,9 +153,9 @@ export const useRecipeDetailsModel = ({ navigation, route }: OwnProps) => {
 				});
 			}
 			// console.log('looking for local chefs')
-			AsyncStorage.getItem("localChefDetails", (err, res) => {
+			try {
+				const res = await AsyncStorage.getItem("localChefDetails");
 				if (res != null) {
-					// console.log('found some local chefs')
 					const localChefDetails = JSON.parse(res);
 					const thisChefDetails = localChefDetails.find((chefDetails) => chefDetails.chef.id === chefID);
 					if (thisChefDetails) {
@@ -168,9 +168,12 @@ export const useRecipeDetailsModel = ({ navigation, route }: OwnProps) => {
 					}
 				} else {
 					setRenderOfflineMessage(true);
-					setOfflineDiagnostics(err);
+					setOfflineDiagnostics("");
 				}
-			});
+			} catch (storageError) {
+				setRenderOfflineMessage(true);
+				setOfflineDiagnostics(storageError instanceof Error ? storageError : new Error(String(storageError)));
+			}
 		}
 		setAwaitingServer(false);
 	};

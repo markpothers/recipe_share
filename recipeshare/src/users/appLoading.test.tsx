@@ -29,7 +29,7 @@ describe("appLoading page", () => {
 	});
 
 	test("should load and render with no saved login", async () => {
-		const { toJSON } = render(
+		const { toJSON } = await render(
 			<Provider store={store}>
 				<AppLoading />
 			</Provider>
@@ -44,7 +44,7 @@ describe("appLoading page", () => {
 			loggedIn: false,
 			chef: null,
 		});
-		render(
+		await render(
 			<Provider store={store}>
 				<AppLoading />
 			</Provider>
@@ -74,7 +74,7 @@ describe("appLoading page", () => {
 				profile_text: false,
 			},
 		});
-		render(
+		await render(
 			<Provider store={store}>
 				<AppLoading />
 			</Provider>
@@ -88,7 +88,7 @@ describe("appLoading page", () => {
 			loggedIn: false,
 			chef: null,
 		});
-		render(
+		await render(
 			<Provider store={store}>
 				<AppLoading />
 			</Provider>
