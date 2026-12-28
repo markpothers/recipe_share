@@ -1,0 +1,66 @@
+appId: host.exp.exponent
+name: Drawer navigation and profile
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/ensure-logged-in.yaml
+- runFlow: ../subflows/open-drawer.yaml
+- assertVisible: "My recipe book"
+- assertVisible: "All recipes & chefs"
+- assertVisible: "My profile"
+- tapOn: "My recipe book"
+- extendedWaitUntil:
+    visible: "My Feed"
+    timeout: 15000
+- assertVisible: "My Recipes"
+- runFlow: ../subflows/open-drawer.yaml
+- tapOn: "All recipes & chefs"
+- extendedWaitUntil:
+    visible: "Newest Recipes"
+    timeout: 15000
+- assertVisible: "Newest Chefs"
+- runFlow: ../subflows/open-drawer.yaml
+- tapOn: "My profile"
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 15000
+- assertVisible: "Chel"
+- assertVisible: "Recipes created:"
+
+# Edit profile about-me, then restore
+- tapOn: "Open action menu"
+- tapOn: "Edit Profile"
+- extendedWaitUntil:
+    visible: "Update your profile & password"
+    timeout: 15000
+- longPressOn: "The unexamined life is not worth living."
+- eraseText: 100
+- inputText: "Maestro profile edit"
+- hideKeyboard
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Your profile has been updated"
+    timeout: 20000
+- tapOn: "Ok"
+- extendedWaitUntil:
+    visible: "Maestro profile edit"
+    timeout: 15000
+- tapOn: "Open action menu"
+- tapOn: "Edit Profile"
+- extendedWaitUntil:
+    visible: "Update your profile & password"
+    timeout: 15000
+- longPressOn: "Maestro profile edit"
+- eraseText: 100
+- inputText: "The unexamined life is not worth living."
+- hideKeyboard
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Your profile has been updated"
+    timeout: 20000
+- tapOn: "Ok"
+- extendedWaitUntil:
+    visible: "The unexamined life is not worth living."
+    timeout: 15000

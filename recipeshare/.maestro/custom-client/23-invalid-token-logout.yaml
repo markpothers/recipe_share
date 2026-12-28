@@ -1,0 +1,13 @@
+appId: com.recipe_share.recipe_share
+name: Invalid token like returns to login
+---
+# Run scripts/invalidate-custom-client-token.py after 23-invalid-token-prepare.yaml.
+# The like uses the in-memory token. A stored-token rewrite alone is not enough
+# until the app reloads the session.
+- tapOn:
+    id: "likeButton"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "usernameInput"
+    timeout: 30000

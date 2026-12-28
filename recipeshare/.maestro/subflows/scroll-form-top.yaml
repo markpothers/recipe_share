@@ -1,0 +1,10 @@
+appId: host.exp.exponent
+---
+# Nested ingredient and instruction lists swallow scrollUntilVisible, so swipe the form itself.
+- repeat:
+    times: 14
+    commands:
+      - swipe:
+          start: "50%,28%"
+          end: "50%,82%"
+          duration: 500

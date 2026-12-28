@@ -1,0 +1,14 @@
+appId: host.exp.exponent
+---
+- runFlow: dismiss-expo-menu.yaml
+# Scroll the tab strip so Newest Chefs sits clear of the Expo Tools gear.
+- swipe:
+    start: "80%,18%"
+    end: "25%,18%"
+    duration: 400
+- tapOn: "Newest Chefs"
+- runFlow: dismiss-expo-menu.yaml
+- extendedWaitUntil:
+    visible:
+      id: "chefListFlatList"
+    timeout: 20000

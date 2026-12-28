@@ -1,0 +1,82 @@
+appId: host.exp.exponent
+name: Interrupted save offers Finalize Recipe
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+  RECIPE_NAME: MaestroFinalizeDec28
+---
+- runFlow: ../subflows/open-app.yaml
+- runFlow:
+    when:
+      notVisible:
+        id: "usernameInput"
+    file: ../subflows/logout.yaml
+- runFlow: ../subflows/login-chel.yaml
+- tapOn: "Open action menu"
+- tapOn: "Create new recipe"
+- extendedWaitUntil:
+    visible: "Recipe Name"
+    timeout: 20000
+# A previous interrupted save restores as Finalize Recipe. Clear returns the seed.
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- scrollUntilVisible:
+    element: "Clear"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Clear"
+- tapOn:
+    id: "yesButton"
+- runFlow: ../subflows/scroll-form-top.yaml
+- runFlow: ../subflows/scroll-form-top.yaml
+- extendedWaitUntil:
+    visible: "Create a New Recipe"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Recipe Name"
+    direction: UP
+    timeout: 30000
+- tapOn: "Recipe name"
+- eraseText: 100
+- inputText: ${RECIPE_NAME}
+- hideKeyboard
+- toggleAirplaneMode
+- waitForAnimationToEnd
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- scrollUntilVisible:
+    element: "Submit"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Submit"
+- extendedWaitUntil:
+    visible: ".*can't save your recipe right now.*"
+    timeout: 20000
+- assertVisible: "Finalize Recipe"
+- toggleAirplaneMode
+- waitForAnimationToEnd
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- scrollUntilVisible:
+    element: "Clear"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    text: "Finalize Recipe"
+    rightOf: "Clear"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Finalize Recipe"
+    commands:
+      - tapOn:
+          point: "6%,13%"
+- runFlow: ../subflows/go-browse.yaml
+- longPressOn:
+    id: "searchTermInput"
+- eraseText: 100
+- inputText: ${RECIPE_NAME}
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: ${RECIPE_NAME}
+    timeout: 30000

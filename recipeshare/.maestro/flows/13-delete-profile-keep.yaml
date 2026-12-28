@@ -1,0 +1,101 @@
+appId: host.exp.exponent
+name: Delete disposable profile and keep its recipe as Anonymous
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  LOGIN_EMAIL: maestro.keep.dec28@example.com
+  LOGIN_PASSWORD: "123456"
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+  RECIPE_NAME: MaestroKeepRecipeDec28
+---
+- runFlow: ../subflows/open-app.yaml
+- runFlow:
+    when:
+      notVisible:
+        id: "usernameInput"
+    file: ../subflows/logout.yaml
+- runFlow: ../subflows/login-chef.yaml
+- tapOn: "Open action menu"
+- tapOn: "Create new recipe"
+- extendedWaitUntil:
+    visible: "Create a New Recipe"
+    timeout: 20000
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- scrollUntilVisible:
+    element: "Clear"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Clear"
+- tapOn:
+    id: "yesButton"
+- runFlow: ../subflows/scroll-form-top.yaml
+- scrollUntilVisible:
+    element: "My test short recipe"
+    direction: UP
+    timeout: 15000
+- tapOn: "My test short recipe"
+- eraseText: 100
+- inputText: ${RECIPE_NAME}
+- hideKeyboard
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- scrollUntilVisible:
+    element: "Submit"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Submit"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Create a New Recipe"
+    commands:
+      - tapOn:
+          point: "6%,13%"
+- runFlow: ../subflows/open-drawer.yaml
+- tapOn: "My profile"
+- extendedWaitUntil:
+    visible: "MaestroKeepDec28"
+    timeout: 20000
+- tapOn: "Open action menu"
+- tapOn: "Delete Profile"
+- extendedWaitUntil:
+    visible: "Are you sure?"
+    timeout: 10000
+- tapOn: "Leave.*recipes"
+- extendedWaitUntil:
+    visible: "Last Chance! Are you sure you close your account?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    visible:
+      id: "usernameInput"
+    timeout: 30000
+
+- longPressOn:
+    id: "usernameInput"
+- eraseText: 100
+- inputText: ${CHEL_EMAIL}
+- longPressOn:
+    id: "passwordInput"
+- eraseText: 100
+- inputText: ${CHEL_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "stayLoggedInToggle"
+- tapOn:
+    id: "loginButton"
+- extendedWaitUntil:
+    visible: "My Recipe Book"
+    timeout: 30000
+- runFlow: ../subflows/go-browse.yaml
+- longPressOn:
+    id: "searchTermInput"
+- eraseText: 100
+- inputText: ${RECIPE_NAME}
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: ${RECIPE_NAME}
+    timeout: 20000
+- assertVisible: "Anonymous"

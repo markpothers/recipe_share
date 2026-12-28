@@ -1,0 +1,56 @@
+appId: host.exp.exponent
+name: Create the disposable recipe used for delete-all
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  LOGIN_EMAIL: maestro.delall.dec28@example.com
+  LOGIN_PASSWORD: "123456"
+  RECIPE_NAME: MaestroDelAllRecipeDec28
+---
+- runFlow: ../subflows/open-app.yaml
+- runFlow:
+    when:
+      notVisible:
+        id: "usernameInput"
+    file: ../subflows/logout.yaml
+- runFlow: ../subflows/login-chef.yaml
+- tapOn: "Open action menu"
+- tapOn: "Create new recipe"
+- extendedWaitUntil:
+    visible: "Create a New Recipe"
+    timeout: 20000
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- scrollUntilVisible:
+    element: "Clear"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Clear"
+- tapOn:
+    id: "yesButton"
+- runFlow: ../subflows/scroll-form-top.yaml
+- scrollUntilVisible:
+    element: "My test short recipe"
+    direction: UP
+    timeout: 15000
+- tapOn: "My test short recipe"
+- eraseText: 100
+- inputText: ${RECIPE_NAME}
+- hideKeyboard
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- scrollUntilVisible:
+    element: "Submit"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Submit"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Create a New Recipe"
+    commands:
+      - tapOn:
+          point: "6%,13%"
+- runFlow: ../subflows/open-drawer.yaml
+- tapOn: "My recipe book"
+- tapOn: "My Recipes"
+- extendedWaitUntil:
+    visible: ${RECIPE_NAME}
+    timeout: 30000

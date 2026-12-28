@@ -1,0 +1,51 @@
+appId: host.exp.exponent
+name: Register the disposable chef used for delete-all
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  NEW_EMAIL: maestro.delall.dec28@example.com
+  NEW_USERNAME: MaestroDelAllDec28
+  NEW_PASSWORD: "123456"
+---
+- runFlow: ../subflows/open-app.yaml
+- runFlow:
+    when:
+      notVisible:
+        id: "usernameInput"
+    file: ../subflows/logout.yaml
+- tapOn:
+    id: "registerButton"
+- extendedWaitUntil:
+    visible:
+      id: "emailInput"
+    timeout: 15000
+- tapOn:
+    id: "emailInput"
+- inputText: ${NEW_EMAIL}
+- tapOn:
+    id: "usernameInput"
+- inputText: ${NEW_USERNAME}
+- tapOn:
+    id: "profileInput"
+- inputText: "Disposable delete-all chef"
+- tapOn:
+    id: "passwordInput"
+- inputText: ${NEW_PASSWORD}
+- tapOn:
+    id: "passwordConfirmationInput"
+- inputText: ${NEW_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "tAndCAgreedButton"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "tAndCAgreedToggle"
+- tapOn:
+    id: "privacyPolicyAgreedToggle"
+- tapOn:
+    id: "submitButton"
+- extendedWaitUntil:
+    visible: ".*Thanks so much for registering.*"
+    timeout: 20000
+- tapOn: "Ok"

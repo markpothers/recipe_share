@@ -1,0 +1,15 @@
+appId: host.exp.exponent
+---
+- launchApp:
+    stopApp: true
+- openLink: ${EXPO_URL}
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - tapOn: "Close"

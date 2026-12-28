@@ -1,0 +1,15 @@
+appId: host.exp.exponent
+name: Confirm ingredient reorder, then show instruction rows
+---
+- extendedWaitUntil:
+    visible:
+      text: "Brown rice"
+      above: "Chicken"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "step 1"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "step 1"
+    above: "step 2"

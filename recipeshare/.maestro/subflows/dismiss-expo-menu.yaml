@@ -1,0 +1,11 @@
+appId: host.exp.exponent
+---
+# Expo Go's Tools gear sits over the right side of the tab bar and can open this menu.
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - tapOn: "Close"
+      - extendedWaitUntil:
+          notVisible: "Go home"
+          timeout: 10000

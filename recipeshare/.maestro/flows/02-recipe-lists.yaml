@@ -1,0 +1,302 @@
+appId: host.exp.exponent
+name: Recipe lists, search, filters, social, tabs
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/ensure-logged-in.yaml
+- runFlow: ../subflows/go-browse.yaml
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 30000
+
+# Initial load + one extra page + append without jumping away
+- copyTextFrom:
+    id: "recipeNameButton"
+- evalScript: ${output.firstRecipe = maestro.copiedText}
+- swipe:
+    direction: UP
+    duration: 600
+- swipe:
+    direction: UP
+    duration: 600
+- swipe:
+    direction: UP
+    duration: 600
+- assertVisible:
+    id: "recipeCard"
+- swipe:
+    direction: UP
+    duration: 600
+- assertVisible:
+    id: "recipeCard"
+
+# Return to the top, then pull to refresh
+- repeat:
+    times: 8
+    commands:
+      - swipe:
+          direction: DOWN
+          duration: 400
+- scrollUntilVisible:
+    element: ${output.firstRecipe}
+    direction: UP
+    timeout: 20000
+- swipe:
+    start: "50%,35%"
+    end: "50%,80%"
+    duration: 800
+- extendedWaitUntil:
+    visible: ${output.firstRecipe}
+    timeout: 20000
+
+# Search UI: type chi, results update, clear restores
+- longPressOn:
+    id: "searchTermInput"
+- eraseText: 100
+- inputText: "chi"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: "Chicken Fajitas"
+    timeout: 20000
+- tapOn:
+    id: "deleteSearchTermButton"
+- extendedWaitUntil:
+    visible: ${output.firstRecipe}
+    timeout: 20000
+
+# Search pagination stays on filtered results
+- longPressOn:
+    id: "searchTermInput"
+- eraseText: 100
+- inputText: "chi"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: "Chicken Fajitas"
+    timeout: 20000
+- swipe:
+    direction: UP
+    duration: 600
+- swipe:
+    direction: UP
+    duration: 600
+- assertVisible:
+    id: "recipeCard"
+- tapOn: "Top Recipes"
+- tapOn: "Newest Recipes"
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 20000
+
+# Recipe image and title open details
+- tapOn:
+    id: "recipeImageButton"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 15000
+- tapOn:
+    id: "recipeNameButton"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 15000
+
+# Chef image and name open chef details
+- tapOn:
+    id: "chefImageButton"
+- extendedWaitUntil:
+    visible: "Chef Details"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 15000
+- tapOn:
+    id: "chefNameButton"
+- extendedWaitUntil:
+    visible: "Chef Details"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 15000
+
+# Re-share / unshare, like / unlike on one isolated card, ending in its original state.
+# Other cards may already be shared or liked, so never toggle with more than one card on screen.
+- scrollUntilVisible:
+    element:
+      id: "searchTermInput"
+    direction: UP
+    timeout: 30000
+- longPressOn:
+    id: "searchTermInput"
+- eraseText: 100
+- inputText: "Banana part weekday pancakes"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: "Banana part weekday pancakes"
+    timeout: 20000
+- assertNotVisible:
+    id: "recipeCard"
+    index: 1
+- runFlow:
+    when:
+      visible: "share recipe with followers"
+    commands:
+      - tapOn: "share recipe with followers"
+      - extendedWaitUntil:
+          visible: "remove share"
+          timeout: 15000
+      - tapOn: "remove share"
+      - extendedWaitUntil:
+          visible: "share recipe with followers"
+          timeout: 15000
+- runFlow:
+    when:
+      visible: "remove share"
+    commands:
+      - tapOn: "remove share"
+      - extendedWaitUntil:
+          visible: "share recipe with followers"
+          timeout: 15000
+      - tapOn: "share recipe with followers"
+      - extendedWaitUntil:
+          visible: "remove share"
+          timeout: 15000
+- runFlow:
+    when:
+      visible: "like recipe"
+    commands:
+      - tapOn: "like recipe"
+      - extendedWaitUntil:
+          visible: "unlike recipe"
+          timeout: 15000
+      - tapOn: "unlike recipe"
+      - extendedWaitUntil:
+          visible: "like recipe"
+          timeout: 15000
+- runFlow:
+    when:
+      visible: "unlike recipe"
+    commands:
+      - tapOn: "unlike recipe"
+      - extendedWaitUntil:
+          visible: "like recipe"
+          timeout: 15000
+      - tapOn: "like recipe"
+      - extendedWaitUntil:
+          visible: "unlike recipe"
+          timeout: 15000
+
+# Comment button opens details, scrolls to comments, unsaved editable comment
+- tapOn: "comment on recipe"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+# The new comment box arrives focused, usually under the keyboard.
+- waitForAnimationToEnd
+- inputText: "Maestro list comment"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "save comment"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "save comment"
+- extendedWaitUntil:
+    visible: "Maestro list comment"
+    timeout: 20000
+- tapOn: "delete comment"
+- extendedWaitUntil:
+    visible: "Are you sure you want to delete this comment?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    notVisible: "Maestro list comment"
+    timeout: 15000
+- back
+- runFlow:
+    when:
+      visible: "Recipe Details"
+    commands:
+      - back
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 15000
+- tapOn:
+    id: "deleteSearchTermButton"
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+      index: 1
+    timeout: 20000
+
+# Filters
+- runFlow: ../subflows/dismiss-logbox.yaml
+- tapOn:
+    id: "filterButton"
+- extendedWaitUntil:
+    visible: "Apply filters to recipes list"
+    timeout: 15000
+# Android pickers expose no accessibility label; index 0 is cuisine, 1 is serves.
+# Choices narrow to what the active filters can return: vegetarian + Chinese + serves 4 has matches.
+- tapOn: "Vegetarian"
+- tapOn:
+    id: "androidPicker"
+    index: 0
+- tapOn: "Chinese"
+- tapOn:
+    id: "androidPicker"
+    index: 1
+- tapOn: "4"
+- assertVisible: "Chinese"
+- tapOn: "Apply.*Close"
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 20000
+- tapOn:
+    id: "filterButton"
+- extendedWaitUntil:
+    visible: "Apply filters to recipes list"
+    timeout: 15000
+- tapOn: "Clear.*filters"
+- tapOn: "Apply.*Close"
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 20000
+
+# Tabs change the list
+- tapOn: "Top Recipes"
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 20000
+- assertVisible: "Top Recipes"
+- tapOn: "Newest Recipes"
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 20000

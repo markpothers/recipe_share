@@ -1,0 +1,66 @@
+appId: com.recipe_share.recipe_share
+name: Open profile, then Browse, on the disposable custom-client session
+env:
+  DEV_CLIENT_URL: exp+recipe-share://expo-development-client/?url=http://127.0.0.1:8081
+  LOGIN_EMAIL: maestro.password.dec28@example.com
+  LOGIN_PASSWORD: "abcdef"
+  CHEF_NAME: MaestroPasswordDec28
+---
+- launchApp:
+    stopApp: true
+- openLink: ${DEV_CLIENT_URL}
+- runFlow:
+    when:
+      visible:
+        id: "usernameInput"
+    commands:
+      - longPressOn:
+          id: "usernameInput"
+      - eraseText: 100
+      - inputText: ${LOGIN_EMAIL}
+      - longPressOn:
+          id: "passwordInput"
+      - eraseText: 100
+      - inputText: ${LOGIN_PASSWORD}
+      - hideKeyboard
+      - runFlow:
+          when:
+            notVisible:
+              id: "stayLoggedInToggle"
+              checked: true
+          commands:
+            - tapOn:
+                id: "stayLoggedInToggle"
+      - tapOn:
+          id: "loginButton"
+- extendedWaitUntil:
+    visible: "My Recipe Book"
+    timeout: 60000
+# Mount Profile first. The invalid-token logout bug only showed after Profile stayed mounted.
+- tapOn:
+    point: "8%,9%"
+- runFlow:
+    when:
+      notVisible: "My profile"
+    commands:
+      - tapOn:
+          point: "8%,13%"
+- tapOn: "My profile"
+- extendedWaitUntil:
+    visible: ${CHEF_NAME}
+    timeout: 20000
+- tapOn:
+    point: "8%,9%"
+- runFlow:
+    when:
+      notVisible: "All recipes & chefs"
+    commands:
+      - tapOn:
+          point: "8%,13%"
+- tapOn: "All recipes & chefs"
+- extendedWaitUntil:
+    visible: "Browse Recipes"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "like recipe"
+    timeout: 20000

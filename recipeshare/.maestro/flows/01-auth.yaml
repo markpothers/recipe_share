@@ -1,0 +1,121 @@
+appId: host.exp.exponent
+name: Auth, session restore, logout
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/open-app.yaml
+- runFlow:
+    when:
+      visible: "My Recipe Book"
+    file: ../subflows/logout.yaml
+- extendedWaitUntil:
+    visible:
+      id: "usernameInput"
+    timeout: 30000
+
+# Invalid login stays on the login screen
+- longPressOn:
+    id: "usernameInput"
+- eraseText: 100
+- inputText: ${CHEL_EMAIL}
+- longPressOn:
+    id: "passwordInput"
+- eraseText: 100
+- inputText: "wrong-password"
+- hideKeyboard
+- tapOn:
+    id: "loginButton"
+- extendedWaitUntil:
+    visible:
+      id: "invalidErrorMessage"
+    timeout: 15000
+- assertVisible:
+    id: "usernameInput"
+
+# Remember email, then log in with Stay logged in
+- longPressOn:
+    id: "passwordInput"
+- eraseText: 100
+- inputText: ${CHEL_PASSWORD}
+- hideKeyboard
+- runFlow:
+    when:
+      notVisible:
+        id: "rememberEmailToggle"
+        checked: true
+    commands:
+      - tapOn:
+          id: "rememberEmailToggle"
+- runFlow:
+    when:
+      notVisible:
+        id: "stayLoggedInToggle"
+        checked: true
+    commands:
+      - tapOn:
+          id: "stayLoggedInToggle"
+- tapOn:
+    id: "loginButton"
+- extendedWaitUntil:
+    visible: "My Recipe Book"
+    timeout: 30000
+
+# Cold start with a valid session
+- stopApp
+- launchApp
+- openLink: ${EXPO_URL}
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - tapOn: "Close"
+- extendedWaitUntil:
+    visible: "My Recipe Book"
+    timeout: 45000
+- assertVisible:
+    id: "recipeListFlatList"
+
+# Logout returns to login and blocks the recipe book
+- runFlow: ../subflows/logout.yaml
+- assertVisible:
+    id: "usernameInput"
+- assertNotVisible: "My Recipe Book"
+
+# Cold start with no session lands on login; saved email is restored
+- stopApp
+- launchApp
+- openLink: ${EXPO_URL}
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - tapOn: "Close"
+- extendedWaitUntil:
+    visible:
+      id: "usernameInput"
+    timeout: 45000
+- assertVisible: ${CHEL_EMAIL}
+
+# Forgot password without an email shows the prompt; do not reset Chel's password
+- longPressOn:
+    id: "usernameInput"
+- eraseText: 100
+- hideKeyboard
+- tapOn:
+    id: "forgotPasswordButton"
+- extendedWaitUntil:
+    visible:
+      id: "noUsernameForgotPasswordErrorMessage"
+    timeout: 15000

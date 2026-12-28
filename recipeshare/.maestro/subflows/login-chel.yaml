@@ -1,0 +1,25 @@
+appId: host.exp.exponent
+---
+- longPressOn:
+    id: "usernameInput"
+- eraseText: 100
+- inputText: ${CHEL_EMAIL}
+- longPressOn:
+    id: "passwordInput"
+- eraseText: 100
+- inputText: ${CHEL_PASSWORD}
+- hideKeyboard
+- runFlow:
+    when:
+      notVisible:
+        id: "stayLoggedInToggle"
+        checked: true
+    commands:
+      - tapOn:
+          id: "stayLoggedInToggle"
+- tapOn:
+    id: "loginButton"
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 30000

@@ -1,0 +1,10 @@
+appId: host.exp.exponent
+---
+# Dev builds show a LogBox warning toast over the bottom of the screen (e.g. the
+# nested VirtualizedList warning), which covers the filter button.
+- runFlow:
+    when:
+      visible: "VirtualizedLists should never.*"
+    commands:
+      - tapOn: "VirtualizedLists should never.*"
+      - tapOn: "Dismiss"

@@ -1,0 +1,7 @@
+appId: host.exp.exponent
+---
+- runFlow: open-drawer.yaml
+- tapOn: "All recipes & chefs"
+- extendedWaitUntil:
+    visible: "Browse Recipes"
+    timeout: 20000

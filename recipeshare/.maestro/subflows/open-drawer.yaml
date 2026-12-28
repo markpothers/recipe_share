@@ -1,0 +1,15 @@
+appId: host.exp.exponent
+---
+# The header menu button has no testID or label, and its vertical position
+# shifts with the Expo Go status bar inset, so try both observed offsets.
+- tapOn:
+    point: "8%,9%"
+- runFlow:
+    when:
+      notVisible: "Logout"
+    commands:
+      - tapOn:
+          point: "8%,13%"
+- extendedWaitUntil:
+    visible: "Logout"
+    timeout: 10000

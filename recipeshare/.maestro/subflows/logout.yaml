@@ -1,0 +1,8 @@
+appId: host.exp.exponent
+---
+- runFlow: open-drawer.yaml
+- tapOn: "Logout"
+- extendedWaitUntil:
+    visible:
+      id: "usernameInput"
+    timeout: 20000

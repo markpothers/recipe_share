@@ -1,0 +1,38 @@
+appId: host.exp.exponent
+name: Open the seeded New Recipe form for drag-and-drop
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+# Maestro swipe moves before the row long-press activates. After this flow,
+# run scripts/drag-recipe-row.py, then 21-drag-drop-assert.yaml.
+- runFlow: ../subflows/open-app.yaml
+- runFlow:
+    when:
+      notVisible:
+        id: "usernameInput"
+    file: ../subflows/logout.yaml
+- runFlow: ../subflows/login-chel.yaml
+- tapOn: "Open action menu"
+- tapOn: "Create new recipe"
+- extendedWaitUntil:
+    visible: "Recipe Name"
+    timeout: 20000
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- scrollUntilVisible:
+    element: "Clear"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Clear"
+- tapOn:
+    id: "yesButton"
+- runFlow: ../subflows/scroll-form-top.yaml
+- runFlow: ../subflows/scroll-form-top.yaml
+- scrollUntilVisible:
+    element: "Chicken"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Chicken"
+    above: "Brown rice"

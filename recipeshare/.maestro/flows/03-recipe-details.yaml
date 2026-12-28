@@ -1,0 +1,231 @@
+appId: host.exp.exponent
+name: Recipe details, comments, kabob, edit
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/ensure-logged-in.yaml
+- runFlow: ../subflows/go-browse.yaml
+- longPressOn:
+    id: "searchTermInput"
+- eraseText: 100
+- inputText: "Chicken Fajitas"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: "Chicken Fajitas"
+    timeout: 20000
+- tapOn:
+    id: "recipeNameButton"
+    text: "Chicken Fajitas"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+
+# Full recipe sections. Title and chef share one text node with non-breaking spaces.
+- assertVisible: "Chicken Fajitas.*by.*"
+- assertVisible: ".*by.*"
+- assertVisible: ".*Likes:.*"
+- scrollUntilVisible:
+    element: "Description:"
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Ingredients:"
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Instructions:"
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Cuisine:"
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Acknowledgement:"
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Comments:"
+    direction: DOWN
+    timeout: 15000
+
+# Chef name on details
+- scrollUntilVisible:
+    element: "Chicken Fajitas.*by.*"
+    direction: UP
+    timeout: 15000
+- tapOn: ".*by.*"
+- extendedWaitUntil:
+    visible: "Chef Details"
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 15000
+
+# Details like / unlike, restore
+- runFlow:
+    when:
+      visible:
+        id: "likeButton"
+    commands:
+      - tapOn:
+          id: "likeButton"
+      - extendedWaitUntil:
+          visible:
+            id: "unlikeButton"
+          timeout: 15000
+      - tapOn:
+          id: "unlikeButton"
+      - extendedWaitUntil:
+          visible:
+            id: "likeButton"
+          timeout: 15000
+- runFlow:
+    when:
+      visible:
+        id: "unlikeButton"
+    commands:
+      - tapOn:
+          id: "unlikeButton"
+      - extendedWaitUntil:
+          visible:
+            id: "likeButton"
+          timeout: 15000
+      - tapOn:
+          id: "likeButton"
+      - extendedWaitUntil:
+          visible:
+            id: "unlikeButton"
+          timeout: 15000
+
+# Images: swipe the hero gallery if present
+- swipe:
+    direction: LEFT
+    duration: 400
+- swipe:
+    direction: RIGHT
+    duration: 400
+
+# Add-picture control offers upload. The LogBox toast can cover the button.
+- runFlow: ../subflows/dismiss-logbox.yaml
+- scrollUntilVisible:
+    element: "add your own image"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "add your own image"
+- extendedWaitUntil:
+    visible: "Take photo"
+    timeout: 10000
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    notVisible: "Take photo"
+    timeout: 10000
+
+# Details comments: new, save, appear, delete (edit is out of scope)
+- scrollUntilVisible:
+    element: "new comment"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "new comment"
+# The new comment box arrives focused, usually under the keyboard.
+- waitForAnimationToEnd
+- inputText: "Maestro details comment"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "save comment"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "save comment"
+- extendedWaitUntil:
+    visible: "Maestro details comment"
+    timeout: 20000
+- tapOn: "delete comment"
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    notVisible: "Maestro details comment"
+    timeout: 15000
+
+# Kabob menu
+- tapOn: "Open action menu"
+- extendedWaitUntil:
+    visible: "Create new recipe"
+    timeout: 10000
+- assertVisible: "Add picture"
+- assertVisible: "Add a comment"
+- tapOn: "Add a comment"
+- extendedWaitUntil:
+    visible: "cancel commenting"
+    timeout: 10000
+- tapOn: "cancel commenting"
+- tapOn: "Open action menu"
+- tapOn: "Add picture"
+- extendedWaitUntil:
+    visible: "Take photo"
+    timeout: 10000
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    notVisible: "Take photo"
+    timeout: 10000
+- tapOn: "Open action menu"
+- tapOn: "Create new recipe"
+- extendedWaitUntil:
+    visible: "Create a New Recipe"
+    timeout: 20000
+- back
+
+# Blog recipe WebView + acknowledgement link
+- back
+- longPressOn:
+    id: "searchTermInput"
+- eraseText: 100
+- inputText: "Some recipe I got from the web test"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: "Some recipe I got from the web test"
+    timeout: 20000
+- tapOn:
+    id: "recipeNameButton"
+    text: "Some recipe I got from the web test"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "The blog:"
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Acknowledgement:"
+    direction: DOWN
+    timeout: 15000
+
+# Owner edit recipe on a Chel recipe
+- back
+- runFlow: ../subflows/open-drawer.yaml
+- tapOn: "My recipe book"
+- tapOn: "My Recipes"
+- extendedWaitUntil:
+    visible: "QAFinalizeFixDec20"
+    timeout: 20000
+- tapOn: "QAFinalizeFixDec20"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- tapOn: "Open action menu"
+- tapOn: "Edit recipe"
+- extendedWaitUntil:
+    visible: "Are you sure you want to edit this recipe?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    visible: "Update Recipe"
+    timeout: 20000
+- assertVisible: "QAFinalizeFixDec20"

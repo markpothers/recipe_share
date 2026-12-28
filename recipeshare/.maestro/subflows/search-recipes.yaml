@@ -1,0 +1,7 @@
+appId: host.exp.exponent
+---
+- longPressOn:
+    id: "searchTermInput"
+- eraseText: 100
+- inputText: ${SEARCH_TERM}
+- hideKeyboard

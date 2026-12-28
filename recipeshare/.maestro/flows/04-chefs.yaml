@@ -1,0 +1,139 @@
+appId: host.exp.exponent
+name: Chef lists and chef details
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/ensure-logged-in.yaml
+- runFlow: ../subflows/go-browse.yaml
+- runFlow: ../subflows/open-newest-chefs.yaml
+- assertVisible: "Newest Chefs"
+
+# Pull to refresh
+- swipe:
+    direction: DOWN
+    duration: 800
+- extendedWaitUntil:
+    visible:
+      id: "chefListFlatList"
+    timeout: 15000
+
+# Tabs
+- tapOn: "Top Chefs"
+- runFlow: ../subflows/dismiss-expo-menu.yaml
+- extendedWaitUntil:
+    visible:
+      id: "chefListFlatList"
+    timeout: 20000
+- runFlow: ../subflows/open-newest-chefs.yaml
+
+# Search
+- longPressOn:
+    id: "searchTermInput"
+- eraseText: 100
+- inputText: "Chel"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: "Chel"
+      below:
+        id: "searchTermInput"
+    timeout: 20000
+
+# Name / image open details — chef cards have no separate testIDs, tap the name
+- tapOn:
+    text: "Chel"
+    below:
+      id: "searchTermInput"
+- extendedWaitUntil:
+    visible: "Chef Details"
+    timeout: 20000
+- assertVisible: "Chel"
+# Country is drawn on screen but is not in the Android accessibility tree.
+- assertVisible: "The unexamined life is not worth living."
+- assertVisible: "Recipes created:"
+- assertVisible: "Follows:"
+- scrollUntilVisible:
+    element: "My Recipes"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Recipes I like"
+- tapOn: "Chefs I Follow"
+- tapOn: "Chefs Following Me"
+- tapOn: "Open action menu"
+- assertVisible: "Follow chef|Stop following chef"
+# The open menu covers the kabob, and Back does not dismiss it. Tap the page beside the menu.
+- tapOn:
+    point: "20%,55%"
+- extendedWaitUntil:
+    notVisible: "Create new recipe"
+    timeout: 10000
+# Android system Back does not leave Chef Details; use the header back arrow.
+- tapOn:
+    point: "6%,13%"
+- extendedWaitUntil:
+    visible:
+      id: "chefListFlatList"
+    timeout: 15000
+
+# Follow / unfollow from Chef Details, then restore
+- scrollUntilVisible:
+    element:
+      id: "searchTermInput"
+    direction: UP
+    timeout: 15000
+- longPressOn:
+    id: "searchTermInput"
+- eraseText: 100
+- inputText: "Pothers"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: "Pothers"
+      below:
+        id: "searchTermInput"
+    timeout: 20000
+- tapOn:
+    text: "Pothers"
+    below:
+      id: "searchTermInput"
+- extendedWaitUntil:
+    visible: "Chef Details"
+    timeout: 20000
+- tapOn: "Open action menu"
+# Remember the starting follow state before either branch changes it.
+- evalScript: ${output.startedFollowing = false}
+- runFlow:
+    when:
+      visible: "Stop following chef"
+    commands:
+      - evalScript: ${output.startedFollowing = true}
+- runFlow:
+    when:
+      true: ${output.startedFollowing == false}
+    commands:
+      - tapOn: "Follow chef"
+      - tapOn: "Open action menu"
+      - extendedWaitUntil:
+          visible: "Stop following chef"
+          timeout: 15000
+      - tapOn: "Stop following chef"
+      - tapOn: "Open action menu"
+      - extendedWaitUntil:
+          visible: "Follow chef"
+          timeout: 15000
+- runFlow:
+    when:
+      true: ${output.startedFollowing == true}
+    commands:
+      - tapOn: "Stop following chef"
+      - tapOn: "Open action menu"
+      - extendedWaitUntil:
+          visible: "Follow chef"
+          timeout: 15000
+      - tapOn: "Follow chef"
+      - tapOn: "Open action menu"
+      - extendedWaitUntil:
+          visible: "Stop following chef"
+          timeout: 15000
