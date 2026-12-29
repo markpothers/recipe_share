@@ -1,0 +1,27 @@
+appId: host.exp.Exponent
+name: Prepare the disposable chef session for the invalid token check
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  LOGIN_EMAIL: maestro.ios.password.dec29@example.com
+  LOGIN_PASSWORD: "abcdef"
+---
+- runFlow: ../subflows/open-app.yaml
+- runFlow:
+    when:
+      visible: "My Recipe Book"
+    file: ../subflows/logout.yaml
+- extendedWaitUntil:
+    visible: ".*Welcome, chef!.*"
+    timeout: 20000
+- runFlow: ../subflows/login-chef.yaml
+# Mount Profile first. The invalid-token logout bug only showed after Profile stayed mounted.
+- runFlow: ../subflows/open-drawer.yaml
+- tapOn: ".*My profile.*"
+- extendedWaitUntil:
+    visible: "MaestroIosPasswordDec29"
+    timeout: 20000
+- runFlow: ../subflows/go-browse.yaml
+- extendedWaitUntil:
+    visible:
+      id: "likeButton"
+    timeout: 20000

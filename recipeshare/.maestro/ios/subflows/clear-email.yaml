@@ -1,0 +1,14 @@
+appId: host.exp.Exponent
+---
+# On iOS a tap near the end of a long email can leave the cursor mid-text,
+# so erase, move the cursor past the remainder, and erase again.
+- tapOn:
+    point: "85%,53%"
+- waitForAnimationToEnd:
+    timeout: 2000
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          point: "87%,53%"
+      - eraseText: 45

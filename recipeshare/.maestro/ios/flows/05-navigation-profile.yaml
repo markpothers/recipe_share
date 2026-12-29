@@ -1,0 +1,69 @@
+appId: host.exp.Exponent
+name: Drawer navigation and profile
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/ensure-logged-in.yaml
+# Login lands on My recipe book. Opening that same drawer item can leave the drawer open.
+- runFlow: ../subflows/go-browse.yaml
+- runFlow: ../subflows/open-drawer.yaml
+- assertVisible: ".*My recipe book.*"
+- assertVisible: ".*All recipes & chefs.*"
+- assertVisible: ".*My profile.*"
+- tapOn: ".*My recipe book.*"
+- extendedWaitUntil:
+    visible: "My Feed"
+    timeout: 15000
+- assertVisible: "My Recipes"
+- runFlow: ../subflows/open-drawer.yaml
+- tapOn: ".*All recipes & chefs.*"
+- extendedWaitUntil:
+    visible: "Newest Recipes"
+    timeout: 15000
+- assertVisible: "Newest Chefs"
+- runFlow: ../subflows/open-drawer.yaml
+- tapOn: ".*My profile.*"
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 15000
+- assertVisible: "Chel"
+- assertVisible: "Recipes created:"
+
+# Edit profile about-me, then restore. The iOS field ignores a plain tap.
+- runFlow: ../subflows/open-edit-profile.yaml
+- longPressOn: ".*unexamined life.*"
+- tapOn:
+    point: "82%,48%"
+- eraseText: 120
+- inputText: "Maestro iOS profile edit"
+# Keyboard covers Save. An accessibility tap on Save does not submit, so tap it by position.
+- tapOn:
+    point: "50%,12%"
+- tapOn:
+    point: "72%,67%"
+- extendedWaitUntil:
+    visible: "Your profile has been updated"
+    timeout: 20000
+- tapOn: "Ok"
+- extendedWaitUntil:
+    visible: ".*Maestro iOS profile edit.*"
+    timeout: 15000
+- runFlow: ../subflows/open-edit-profile.yaml
+- longPressOn: ".*Maestro iOS profile edit.*"
+- tapOn:
+    point: "82%,48%"
+- eraseText: 120
+- inputText: "The unexamined life is not worth living."
+- tapOn:
+    point: "50%,12%"
+- tapOn:
+    point: "72%,67%"
+- extendedWaitUntil:
+    visible: "Your profile has been updated"
+    timeout: 20000
+- tapOn: "Ok"
+- extendedWaitUntil:
+    visible: ".*The unexamined life is not worth living.*"
+    timeout: 15000

@@ -1,0 +1,267 @@
+appId: host.exp.Exponent
+name: Recipe details, comments, kabob, edit
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/ensure-logged-in.yaml
+- runFlow: ../subflows/go-browse.yaml
+- runFlow:
+    file: ../subflows/search-recipes.yaml
+    env:
+      SEARCH_TERM: "Chicken Fajitas"
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: "Chicken Fajitas"
+    timeout: 20000
+- tapOn:
+    id: "recipeNameButton"
+    text: "Chicken Fajitas"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+
+# Full recipe sections. Title and chef share one text node with non-breaking spaces.
+- assertVisible: "Chicken Fajitas.*by.*"
+- assertVisible: ".*Likes:.*"
+- scrollUntilVisible:
+    element: "Description:"
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Ingredients:"
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Instructions:"
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Cuisine:"
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Acknowledgement:"
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Comments:"
+    direction: DOWN
+    timeout: 15000
+
+# Chef name on details. Nested Text onPress does not fire from the iOS
+# accessibility tap. After scrolling up, nudge the title clear of the header,
+# then tap the by-line.
+- scrollUntilVisible:
+    element: "Chicken Fajitas.*by.*"
+    direction: UP
+    timeout: 15000
+- swipe:
+    start: "50%,35%"
+    end: "50%,50%"
+    duration: 400
+- tapOn:
+    point: "70%,17%"
+- extendedWaitUntil:
+    visible: "Chef Details"
+    timeout: 20000
+- tapOn:
+    point: "8%,12%"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 15000
+
+# Details like / unlike, restore
+- runFlow:
+    when:
+      visible:
+        id: "likeButton"
+    commands:
+      - tapOn:
+          id: "likeButton"
+      - extendedWaitUntil:
+          visible:
+            id: "unlikeButton"
+          timeout: 15000
+      - tapOn:
+          id: "unlikeButton"
+      - extendedWaitUntil:
+          visible:
+            id: "likeButton"
+          timeout: 15000
+- runFlow:
+    when:
+      visible:
+        id: "unlikeButton"
+    commands:
+      - tapOn:
+          id: "unlikeButton"
+      - extendedWaitUntil:
+          visible:
+            id: "likeButton"
+          timeout: 15000
+      - tapOn:
+          id: "likeButton"
+      - extendedWaitUntil:
+          visible:
+            id: "unlikeButton"
+          timeout: 15000
+
+# Images: swipe the hero gallery if present. Keep the swipe inset so iOS does not treat it as Back.
+- swipe:
+    start: "75%,48%"
+    end: "25%,48%"
+    duration: 400
+- swipe:
+    start: "25%,48%"
+    end: "75%,48%"
+    duration: 400
+- assertVisible: "Recipe Details"
+
+# Add-picture control offers upload. Camera stays out of this simulator run.
+# Cancel calls sourceChosen, which posts an empty make-pic and crashes details.
+# Assert the chooser, then leave this path; later steps relaunch.
+- runFlow: ../subflows/dismiss-logbox.yaml
+- scrollUntilVisible:
+    element: "add your own image"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "add your own image"
+- extendedWaitUntil:
+    visible: ".*Take photo.*"
+    timeout: 10000
+- assertVisible: ".*Choose photo.*"
+- stopApp
+- runFlow: ../subflows/ensure-logged-in.yaml
+- runFlow: ../subflows/go-browse.yaml
+- runFlow:
+    file: ../subflows/search-recipes.yaml
+    env:
+      SEARCH_TERM: "Chicken Fajitas"
+- tapOn:
+    id: "recipeNameButton"
+    text: "Chicken Fajitas"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+
+# Details comments: new, save, appear, delete (edit is out of scope)
+- scrollUntilVisible:
+    element: "new comment"
+    direction: DOWN
+    timeout: 15000
+# The comment control can sit on the bottom edge, where the tap does not start commenting.
+- swipe:
+    start: "50%,70%"
+    end: "50%,40%"
+    duration: 400
+- tapOn: "new comment"
+- extendedWaitUntil:
+    visible: "Type comment here..."
+    timeout: 10000
+- tapOn: "Type comment here..."
+- inputText: "Maestro iOS details comment"
+# Keyboard covers the save control. Dismiss it before saving.
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "save comment"
+    timeout: 15000
+- tapOn: "save comment"
+- runFlow:
+    when:
+      visible: "save comment"
+    commands:
+      - tapOn: "save comment"
+- extendedWaitUntil:
+    visible: "delete comment"
+    timeout: 20000
+- tapOn: "delete comment"
+- extendedWaitUntil:
+    visible: "Are you sure you want to delete this comment?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    notVisible: ".*Maestro iOS details comment.*"
+    timeout: 15000
+
+# Kabob menu
+- runFlow: ../subflows/open-kabob.yaml
+- extendedWaitUntil:
+    visible: ".*Create new recipe.*"
+    timeout: 10000
+- assertVisible: ".*Add picture.*"
+- assertVisible: ".*Add a comment.*"
+- tapOn: ".*Add a comment.*"
+- extendedWaitUntil:
+    visible: "cancel commenting"
+    timeout: 10000
+- tapOn: "cancel commenting"
+# Kabob Add picture opens the same chooser. Do not Cancel; that crash is already recorded.
+- runFlow: ../subflows/open-kabob.yaml
+# Owner details kabob collapses into one node. Create new recipe is the last row.
+- tapOn:
+    point: "70%,53%"
+- extendedWaitUntil:
+    visible: "Create a New Recipe"
+    timeout: 20000
+- tapOn:
+    point: "8%,12%"
+
+# Blog recipe WebView + acknowledgement link
+- tapOn:
+    point: "8%,12%"
+- runFlow:
+    file: ../subflows/search-recipes.yaml
+    env:
+      SEARCH_TERM: "Some recipe I got from the web test"
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: "Some recipe I got from the web test"
+    timeout: 20000
+- tapOn:
+    id: "recipeNameButton"
+    text: "Some recipe I got from the web test"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "The blog:"
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Acknowledgement:"
+    direction: DOWN
+    timeout: 15000
+
+# Owner edit recipe on a Chel recipe
+- tapOn:
+    point: "8%,12%"
+- runFlow: ../subflows/open-drawer.yaml
+- tapOn: ".*My recipe book.*"
+- tapOn: "My Recipes"
+- extendedWaitUntil:
+    visible: "QAFinalizeFixDec20"
+    timeout: 20000
+- tapOn: "QAFinalizeFixDec20"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- runFlow: ../subflows/open-kabob.yaml
+# Owner kabob collapses into one node. Edit recipe sits above Delete recipe.
+- tapOn:
+    point: "70%,39%"
+- extendedWaitUntil:
+    visible: "Are you sure you want to edit this recipe?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    visible: "Update Recipe"
+    timeout: 20000
+# iOS collapses the form into one node and omits TextInput values, so the
+# populated title is checked from the screenshot rather than the tree.
+- takeScreenshot: edit-recipe-populated

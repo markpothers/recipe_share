@@ -1,0 +1,21 @@
+appId: host.exp.Exponent
+name: Chef list infinite scroll
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/ensure-logged-in.yaml
+- runFlow: ../subflows/go-browse.yaml
+- runFlow: ../subflows/open-newest-chefs.yaml
+- swipe:
+    direction: UP
+    duration: 600
+- swipe:
+    direction: UP
+    duration: 600
+- swipe:
+    direction: UP
+    duration: 600
+- assertVisible:
+    id: "chefListFlatList"

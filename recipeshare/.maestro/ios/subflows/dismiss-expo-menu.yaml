@@ -1,0 +1,10 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - tapOn: "Close"
+      - extendedWaitUntil:
+          notVisible: "Go home"
+          timeout: 10000

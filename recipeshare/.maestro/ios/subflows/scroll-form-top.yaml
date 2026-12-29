@@ -1,0 +1,10 @@
+appId: host.exp.Exponent
+---
+# Finger-down swipes move the form back to Recipe Name. Left-edge swipes hit drag handles.
+- repeat:
+    times: 22
+    commands:
+      - swipe:
+          start: "50%,28%"
+          end: "50%,82%"
+          duration: 400

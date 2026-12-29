@@ -1,0 +1,19 @@
+appId: host.exp.Exponent
+---
+# Recipe Name and About are multiline, so Return inserts a newline.
+# hideKeyboard on this form opens Cover Pictures when that button is on screen,
+# so scroll it away first. Cancel if the picker still opens.
+- runFlow:
+    when:
+      visible: "return"
+    commands:
+      - swipe:
+          start: "50%,42%"
+          end: "50%,18%"
+          duration: 400
+      - hideKeyboard
+- runFlow:
+    when:
+      visible: "Choose photo"
+    commands:
+      - tapOn: "Cancel"

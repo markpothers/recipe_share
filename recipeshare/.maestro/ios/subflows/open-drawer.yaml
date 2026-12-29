@@ -1,0 +1,7 @@
+appId: host.exp.Exponent
+---
+- tapOn:
+    point: "8%,12%"
+- extendedWaitUntil:
+    visible: ".*Logout.*"
+    timeout: 10000

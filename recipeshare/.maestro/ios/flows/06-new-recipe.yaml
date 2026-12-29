@@ -1,0 +1,143 @@
+appId: host.exp.Exponent
+name: New recipe form, help, clear, save
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/ensure-logged-in.yaml
+- runFlow: ../subflows/open-kabob.yaml
+# Browse and recipe-book kabobs have one item. Tap left of the Expo gear.
+- tapOn:
+    point: "62%,13%"
+- extendedWaitUntil:
+    visible: "Create a New Recipe"
+    timeout: 20000
+# Dev Metro may seed the form, and a previous draft can restore into it.
+# Clear returns the form to that starting seed.
+- runFlow: ../subflows/scroll-form-bottom.yaml
+# iOS collapses the form into one node, so Clear is not a separate visible label.
+- tapOn:
+    point: "30%,91%"
+- extendedWaitUntil:
+    visible: "Are you sure you want to clear this form and start a new recipe?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- runFlow: ../subflows/scroll-form-top.yaml
+# The form is one accessibility node, so labels only match as substrings.
+- assertVisible: ".*Recipe Name.*"
+- assertVisible: ".*About.*"
+- assertVisible: ".*Cover Pictures.*"
+- assertVisible: ".*Approximate Timings.*"
+- takeScreenshot: new-recipe-fields
+- tapOn:
+    point: "88%,18%"
+- extendedWaitUntil:
+    visible: "Help - Recipe Name"
+    timeout: 10000
+- tapOn: ".*Close.*"
+
+# Full vs blog toggle
+- scrollUntilVisible:
+    element: ".*show blog switch.*"
+    direction: DOWN
+    timeout: 15000
+- tapOn: ".*show blog switch.*"
+- takeScreenshot: display-as-blog
+- tapOn: ".*show blog switch.*"
+- scrollUntilVisible:
+    element: ".*Add ingredient.*"
+    direction: DOWN
+    timeout: 15000
+
+# Ingredients: add a row, type enough letters for autocomplete, then set quantity
+- tapOn: ".*Add ingredient.*"
+- scrollUntilVisible:
+    element: ".*Ingredient 1.*"
+    direction: DOWN
+    timeout: 15000
+- tapOn: ".*Ingredient 1.*"
+- inputText: "Ba"
+- runFlow: ../subflows/dismiss-keyboard.yaml
+- tapOn: ".*Ingredient 1.*"
+- eraseText: 100
+- inputText: "Bacon rasher"
+- runFlow: ../subflows/dismiss-keyboard.yaml
+- tapOn: ".*Qty.*"
+- inputText: "2"
+- runFlow: ../subflows/dismiss-keyboard.yaml
+
+# Instructions
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- tapOn: ".*Add instruction.*"
+- tapOn: ".*step 1.*"
+- inputText: "Fry the bacon"
+- runFlow: ../subflows/dismiss-keyboard.yaml
+
+# Clear form back to the starting seed
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- tapOn:
+    point: "30%,91%"
+- extendedWaitUntil:
+    visible: "Are you sure you want to clear this form and start a new recipe?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- runFlow: ../subflows/scroll-form-top.yaml
+- takeScreenshot: after-clear-no-bacon
+
+# Save a disposable recipe and land on My Recipes
+# The multiline name field focuses from a tap on the text, not the field centre.
+- tapOn:
+    point: "40%,25%"
+- eraseText: 100
+- inputText: "MaestroIosSaveDec29"
+- runFlow: ../subflows/dismiss-form-keyboard.yaml
+- runFlow:
+    when:
+      notVisible: ".*Bacon rasher.*"
+    commands:
+      - scrollUntilVisible:
+          element: ".*Add ingredient.*"
+          direction: DOWN
+          timeout: 15000
+      - tapOn: ".*Add ingredient.*"
+      - tapOn: ".*Ingredient 1.*"
+      - inputText: "Salt"
+      - runFlow: ../subflows/dismiss-keyboard.yaml
+      - tapOn: ".*Qty.*"
+      - inputText: "1"
+      - runFlow: ../subflows/dismiss-keyboard.yaml
+      - runFlow: ../subflows/scroll-form-bottom.yaml
+      - tapOn: ".*Add instruction.*"
+      - tapOn: ".*step 1.*"
+      - inputText: "Mix and serve"
+      - runFlow: ../subflows/dismiss-keyboard.yaml
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- tapOn:
+    point: "70%,91%"
+- extendedWaitUntil:
+    visible: "My Recipes"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "MaestroIosSaveDec29"
+    timeout: 30000
+
+# Owner delete of the disposable recipe only
+- tapOn: "MaestroIosSaveDec29"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- runFlow: ../subflows/open-kabob.yaml
+- tapOn:
+    point: "70%,46%"
+- extendedWaitUntil:
+    visible: "Are you sure you want to delete this recipe?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    visible: "My Recipes"
+    timeout: 20000
+- assertNotVisible: "MaestroIosSaveDec29"

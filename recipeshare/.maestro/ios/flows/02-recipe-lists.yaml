@@ -1,0 +1,295 @@
+appId: host.exp.Exponent
+name: Recipe lists, search, filters, social, tabs
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/ensure-logged-in.yaml
+- runFlow: ../subflows/go-browse.yaml
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 30000
+
+# Initial load + one extra page + append without jumping away
+- copyTextFrom:
+    id: "recipeNameButton"
+- evalScript: ${output.firstRecipe = maestro.copiedText}
+- swipe:
+    direction: UP
+    duration: 600
+- swipe:
+    direction: UP
+    duration: 600
+- swipe:
+    direction: UP
+    duration: 600
+- assertVisible:
+    id: "recipeCard"
+- swipe:
+    direction: UP
+    duration: 600
+- assertVisible:
+    id: "recipeCard"
+
+# Return to the top, then pull to refresh.
+# Scrolling back to the copied title did not reach the first card on iOS.
+- tapOn: "Newest Recipes"
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 20000
+- swipe:
+    start: "50%,35%"
+    end: "50%,80%"
+    duration: 800
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 20000
+- assertVisible: "Created by:.*"
+
+# Search UI: type chi, results update, clear restores
+- tapOn:
+    point: "50%,27%"
+- eraseText: 100
+- inputText: "chi"
+- runFlow: ../subflows/dismiss-keyboard.yaml
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: "Chicken Fajitas"
+    timeout: 20000
+- tapOn:
+    id: "deleteSearchTermButton"
+- extendedWaitUntil:
+    visible: ${output.firstRecipe}
+    timeout: 20000
+
+# Search pagination stays on filtered results
+- tapOn:
+    point: "50%,27%"
+- eraseText: 100
+- inputText: "chi"
+- runFlow: ../subflows/dismiss-keyboard.yaml
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: "Chicken Fajitas"
+    timeout: 20000
+- swipe:
+    direction: UP
+    duration: 600
+- swipe:
+    direction: UP
+    duration: 600
+- assertVisible:
+    id: "recipeCard"
+- tapOn: "Top Recipes"
+- swipe:
+    start: "20%,19%"
+    end: "80%,19%"
+    duration: 400
+- tapOn: "Newest Recipes"
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 20000
+
+# Recipe image and title open details.
+# id recipeImageButton can match an off-screen card, so tap the visible image.
+- tapOn:
+    point: "50%,55%"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- tapOn:
+    point: "8%,12%"
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 15000
+- tapOn:
+    id: "recipeNameButton"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- tapOn:
+    point: "8%,12%"
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 15000
+
+# Chef image and name open chef details.
+# Isolate one card so the chef controls are on screen.
+- tapOn: "Newest Recipes"
+- swipe:
+    start: "50%,40%"
+    end: "50%,75%"
+    duration: 400
+- tapOn:
+    point: "50%,27%"
+- eraseText: 100
+- inputText: "chi"
+- runFlow: ../subflows/dismiss-keyboard.yaml
+- extendedWaitUntil:
+    visible: "Chicken Fajitas"
+    timeout: 20000
+- tapOn:
+    point: "90%,35%"
+- extendedWaitUntil:
+    visible: "Chef Details"
+    timeout: 20000
+- tapOn:
+    point: "8%,12%"
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 15000
+- tapOn:
+    id: "chefNameButton"
+- extendedWaitUntil:
+    visible: "Chef Details"
+    timeout: 20000
+- tapOn:
+    point: "8%,12%"
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 15000
+
+# Re-share / unshare, like / unlike on one isolated card, ending in its original state.
+- tapOn: "Newest Recipes"
+- swipe:
+    start: "50%,40%"
+    end: "50%,75%"
+    duration: 400
+- tapOn:
+    point: "50%,27%"
+- eraseText: 100
+- inputText: "Banana part weekday pancakes"
+- runFlow: ../subflows/dismiss-keyboard.yaml
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: "Banana part weekday pancakes"
+    timeout: 20000
+- assertNotVisible:
+    id: "recipeCard"
+    index: 1
+- tapOn:
+    id: "reShareButton"
+- extendedWaitUntil:
+    visible: ".*remove share.*"
+    timeout: 15000
+- tapOn:
+    id: "reShareButton"
+- extendedWaitUntil:
+    visible: ".*share recipe with followers.*"
+    timeout: 15000
+- tapOn:
+    id: "likeButton"
+- extendedWaitUntil:
+    visible: ".*unlike recipe.*"
+    timeout: 15000
+- tapOn:
+    id: "likeButton"
+- extendedWaitUntil:
+    visible: ".*like recipe.*"
+    timeout: 15000
+
+# Comment button opens details, scrolls to comments, unsaved editable comment
+- tapOn:
+    id: "commentButton"
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- waitForAnimationToEnd
+- inputText: "Maestro iOS list comment"
+# Return inserts a newline in the multiline comment box, so do not tap it here.
+- extendedWaitUntil:
+    visible: "save comment"
+    timeout: 15000
+- tapOn: "save comment"
+# The first tap can land without saving on this iOS Expo Go screen.
+- runFlow:
+    when:
+      visible: "save comment"
+    commands:
+      - tapOn: "save comment"
+- extendedWaitUntil:
+    visible: "delete comment"
+    timeout: 20000
+- tapOn: "delete comment"
+- extendedWaitUntil:
+    visible: "Are you sure you want to delete this comment?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    notVisible: ".*Maestro iOS list comment.*"
+    timeout: 15000
+- tapOn:
+    point: "8%,12%"
+- runFlow:
+    when:
+      visible: "Recipe Details"
+    commands:
+      - tapOn:
+          point: "8%,12%"
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 15000
+- tapOn:
+    id: "deleteSearchTermButton"
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+      index: 1
+    timeout: 20000
+
+# Filters
+- runFlow: ../subflows/dismiss-logbox.yaml
+- tapOn:
+    id: "filterButton"
+- extendedWaitUntil:
+    visible: "Apply filters to recipes list"
+    timeout: 15000
+- tapOn: "Vegetarian"
+# iOS keeps the button label on two lines, so a single-line regex misses it.
+- tapOn: ".*Apply[\\s\\S]*Close.*"
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 20000
+- tapOn:
+    id: "filterButton"
+- extendedWaitUntil:
+    visible: "Apply filters to recipes list"
+    timeout: 15000
+- tapOn: ".*Clear[\\s\\S]*filters.*"
+- tapOn: ".*Apply[\\s\\S]*Close.*"
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 20000
+
+# Tabs change the list
+- tapOn: "Top Recipes"
+- extendedWaitUntil:
+    visible:
+      id: "recipeListFlatList"
+    timeout: 20000
+- assertVisible: "Top Recipes"
+- swipe:
+    start: "20%,19%"
+    end: "80%,19%"
+    duration: 400
+- tapOn: "Newest Recipes"
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 20000

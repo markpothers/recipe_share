@@ -1,0 +1,21 @@
+appId: host.exp.Exponent
+---
+- tapOn:
+    point: "50%,53%"
+- runFlow: clear-email.yaml
+- inputText: ${LOGIN_EMAIL}
+- tapOn:
+    point: "50%,60%"
+- eraseText: 10
+- inputText: ${LOGIN_PASSWORD}
+- runFlow: dismiss-keyboard.yaml
+- tapOn:
+    point: "50%,79%"
+- runFlow:
+    when:
+      visible: "Not Now"
+    commands:
+      - tapOn: "Not Now"
+- extendedWaitUntil:
+    visible: "My Recipe Book"
+    timeout: 30000

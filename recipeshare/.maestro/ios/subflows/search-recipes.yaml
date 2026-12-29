@@ -1,0 +1,34 @@
+appId: host.exp.Exponent
+---
+# Reset the list so the animated search field is on screen, then type the term.
+- runFlow:
+    when:
+      visible: "Recipe Details"
+    commands:
+      - tapOn:
+          point: "8%,12%"
+- tapOn: "Newest Recipes"
+- swipe:
+    direction: UP
+    duration: 400
+- swipe:
+    start: "50%,35%"
+    end: "50%,80%"
+    duration: 800
+- swipe:
+    start: "50%,35%"
+    end: "50%,80%"
+    duration: 800
+- runFlow:
+    when:
+      visible:
+        id: "deleteSearchTermButton"
+    commands:
+      - tapOn:
+          id: "deleteSearchTermButton"
+# The iOS field can keep the previous term after a clear tap, so erase before typing.
+- tapOn:
+    point: "50%,27%"
+- eraseText: 100
+- inputText: ${SEARCH_TERM}
+- runFlow: dismiss-keyboard.yaml

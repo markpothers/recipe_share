@@ -1,0 +1,41 @@
+appId: host.exp.Exponent
+name: Create the disposable recipe used for delete-all
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  LOGIN_EMAIL: maestro.ios.delall.dec29@example.com
+  LOGIN_PASSWORD: "123456"
+  RECIPE_NAME: MaestroIosDelAllRecipeDec29
+---
+- runFlow: ../subflows/open-app.yaml
+- runFlow:
+    when:
+      visible: "My Recipe Book"
+    file: ../subflows/logout.yaml
+- extendedWaitUntil:
+    visible: ".*Welcome, chef!.*"
+    timeout: 20000
+- runFlow: ../subflows/login-chef.yaml
+- runFlow: ../subflows/open-kabob.yaml
+- tapOn:
+    point: "62%,13%"
+- extendedWaitUntil:
+    visible: "Create a New Recipe"
+    timeout: 20000
+# A fresh session opens on the dev seed, which already has ingredients and steps.
+- tapOn:
+    point: "40%,25%"
+- eraseText: 60
+- inputText: ${RECIPE_NAME}
+# Tapping the Recipe Name title dismisses the keyboard without focusing another field.
+- tapOn:
+    point: "50%,19%"
+- assertNotVisible: "return"
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- tapOn:
+    point: "70%,91%"
+- extendedWaitUntil:
+    visible: "My Recipes"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "${RECIPE_NAME}"
+    timeout: 20000

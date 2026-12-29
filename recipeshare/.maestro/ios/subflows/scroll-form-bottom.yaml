@@ -1,0 +1,18 @@
+appId: host.exp.Exponent
+---
+# Nested ingredient lists swallow ordinary scrolls once Add ingredient is on screen.
+# Drag the divider under that button so the outer form reaches Clear and Submit.
+# Those swipes can focus a field, so dismiss the keyboard afterwards.
+- runFlow: dismiss-form-keyboard.yaml
+- repeat:
+    times: 25
+    commands:
+      - scroll
+- repeat:
+    times: 14
+    commands:
+      - swipe:
+          start: "50%,86%"
+          end: "50%,40%"
+          duration: 400
+- runFlow: dismiss-form-keyboard.yaml

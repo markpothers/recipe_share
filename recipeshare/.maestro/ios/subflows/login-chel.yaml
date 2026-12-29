@@ -1,0 +1,23 @@
+appId: host.exp.Exponent
+---
+# The login form is often one accessibility node on iOS, so fields are reached by position.
+# Focus the email field first so the keyboard Delete key exists.
+- tapOn:
+    point: "50%,53%"
+- runFlow: clear-email.yaml
+- inputText: ${CHEL_EMAIL}
+- tapOn:
+    point: "50%,60%"
+- eraseText: 100
+- inputText: ${CHEL_PASSWORD}
+- runFlow: dismiss-keyboard.yaml
+- tapOn:
+    point: "50%,79%"
+- runFlow:
+    when:
+      visible: "Not Now"
+    commands:
+      - tapOn: "Not Now"
+- extendedWaitUntil:
+    visible: "My Recipe Book"
+    timeout: 30000

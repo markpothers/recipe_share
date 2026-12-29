@@ -1,0 +1,135 @@
+appId: host.exp.Exponent
+name: Auth, session restore, logout
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+- runFlow: ../subflows/open-app.yaml
+- runFlow:
+    when:
+      visible: "My Recipe Book"
+    file: ../subflows/logout.yaml
+- extendedWaitUntil:
+    visible: ".*Welcome, chef!.*"
+    timeout: 30000
+
+# Invalid login stays on the login screen
+- tapOn:
+    point: "50%,53%"
+- runFlow: ../subflows/clear-email.yaml
+- inputText: ${CHEL_EMAIL}
+- tapOn:
+    point: "50%,60%"
+- eraseText: 100
+- inputText: "wrong-password"
+- runFlow: ../subflows/dismiss-keyboard.yaml
+- tapOn:
+    point: "50%,79%"
+- extendedWaitUntil:
+    visible: ".*e-mail and password combination not recognized.*"
+    timeout: 15000
+- assertVisible: ".*Welcome, chef!.*"
+
+# A second edit on this iOS login form can leave the email uncleared.
+# Relaunch, then log in from a fresh form with Remember email and Stay logged in.
+- runFlow: ../subflows/open-app.yaml
+- extendedWaitUntil:
+    visible: ".*Welcome, chef!.*"
+    timeout: 30000
+- tapOn:
+    point: "50%,53%"
+- runFlow: ../subflows/clear-email.yaml
+- inputText: ${CHEL_EMAIL}
+- tapOn:
+    point: "50%,60%"
+- eraseText: 100
+- inputText: ${CHEL_PASSWORD}
+- runFlow: ../subflows/dismiss-keyboard.yaml
+- tapOn:
+    point: "29%,66%"
+- tapOn:
+    point: "71%,66%"
+- tapOn:
+    point: "50%,79%"
+- runFlow:
+    when:
+      visible: "Not Now"
+    commands:
+      - tapOn: "Not Now"
+- extendedWaitUntil:
+    visible: "My Recipe Book"
+    timeout: 30000
+
+# Cold start with a valid session
+- stopApp
+- launchApp
+- openLink: ${EXPO_URL}
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Close"
+    commands:
+      - tapOn: "Close"
+- runFlow:
+    when:
+      visible: "Not Now"
+    commands:
+      - tapOn: "Not Now"
+- extendedWaitUntil:
+    visible: "My Recipe Book"
+    timeout: 45000
+- assertVisible: "My Feed"
+
+# Logout returns to login and blocks the recipe book
+- runFlow: ../subflows/logout.yaml
+- assertVisible: ".*Welcome, chef!.*"
+- assertNotVisible: "My Recipe Book"
+
+# Cold start with no session lands on login; saved email is restored
+- stopApp
+- launchApp
+- openLink: ${EXPO_URL}
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Close"
+    commands:
+      - tapOn: "Close"
+- extendedWaitUntil:
+    visible: ".*Welcome, chef!.*"
+    timeout: 45000
+# The restored email is drawn on screen, but the collapsed login node still says e-mail.
+
+# Forgot password without an email shows the prompt; do not reset Chel's password
+# eraseText leaves a suffix on this field. Put the cursor at the end and delete.
+- tapOn:
+    point: "88%,53%"
+- repeat:
+    times: 40
+    commands:
+      - tapOn: "delete"
+- runFlow: ../subflows/dismiss-keyboard.yaml
+- tapOn:
+    point: "71%,73%"
+- extendedWaitUntil:
+    visible: ".*Please enter your e-mail.*"
+    timeout: 15000
