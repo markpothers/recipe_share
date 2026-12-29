@@ -121,8 +121,6 @@ env:
 - assertVisible: "Recipe Details"
 
 # Add-picture control offers upload. Camera stays out of this simulator run.
-# Cancel calls sourceChosen, which posts an empty make-pic and crashes details.
-# Assert the chooser, then leave this path; later steps relaunch.
 - runFlow: ../subflows/dismiss-logbox.yaml
 - scrollUntilVisible:
     element: "add your own image"
@@ -133,19 +131,11 @@ env:
     visible: ".*Take photo.*"
     timeout: 10000
 - assertVisible: ".*Choose photo.*"
-- stopApp
-- runFlow: ../subflows/ensure-logged-in.yaml
-- runFlow: ../subflows/go-browse.yaml
-- runFlow:
-    file: ../subflows/search-recipes.yaml
-    env:
-      SEARCH_TERM: "Chicken Fajitas"
-- tapOn:
-    id: "recipeNameButton"
-    text: "Chicken Fajitas"
+- tapOn: ".*Cancel"
 - extendedWaitUntil:
-    visible: "Recipe Details"
-    timeout: 20000
+    notVisible: ".*Take photo.*"
+    timeout: 10000
+- assertVisible: "Recipe Details"
 
 # Details comments: new, save, appear, delete (edit is out of scope)
 - scrollUntilVisible:
@@ -199,11 +189,8 @@ env:
     visible: "cancel commenting"
     timeout: 10000
 - tapOn: "cancel commenting"
-# Kabob Add picture opens the same chooser. Do not Cancel; that crash is already recorded.
 - runFlow: ../subflows/open-kabob.yaml
-# Owner details kabob collapses into one node. Create new recipe is the last row.
-- tapOn:
-    point: "70%,53%"
+- tapOn: ".*Create new recipe"
 - extendedWaitUntil:
     visible: "Create a New Recipe"
     timeout: 20000
@@ -251,9 +238,7 @@ env:
     visible: "Recipe Details"
     timeout: 20000
 - runFlow: ../subflows/open-kabob.yaml
-# Owner kabob collapses into one node. Edit recipe sits above Delete recipe.
-- tapOn:
-    point: "70%,39%"
+- tapOn: ".*Edit recipe"
 - extendedWaitUntil:
     visible: "Are you sure you want to edit this recipe?"
     timeout: 10000
@@ -262,6 +247,5 @@ env:
 - extendedWaitUntil:
     visible: "Update Recipe"
     timeout: 20000
-# iOS collapses the form into one node and omits TextInput values, so the
-# populated title is checked from the screenshot rather than the tree.
+- assertVisible: "QAFinalizeFixDec20.*"
 - takeScreenshot: edit-recipe-populated

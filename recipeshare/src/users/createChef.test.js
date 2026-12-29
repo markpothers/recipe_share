@@ -181,6 +181,13 @@ describe("create chef page", () => {
 			// assert
 		});
 
+		test("cancelling the picture chooser closes it", async () => {
+			await fireEvent.press(getByTestId("pictureButton"));
+			expect(getByText("Take photo")).toBeTruthy();
+			await fireEvent.press(getByText("Cancel"));
+			expect(queryAllByText("Take photo").length).toEqual(0);
+		});
+
 		test("can view and close terms and conditions", async () => {
 			await pressAndWait(getByLabelText("view terms and conditions"), () => {
 				expect(getByText("Terms and Conditions")).toBeTruthy();

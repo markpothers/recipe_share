@@ -12,6 +12,7 @@ import { styles } from "./functionalComponentsStyleSheet";
 type OwnProps = {
 	index?: string;
 	imageSource: string;
+	// Must close the chooser; sourceChosen is not called on cancel.
 	cancelChooseImage: (image: string, id?: string) => void;
 	saveImage: (image: ImagePicker.ImagePickerAsset, id?: string) => void;
 	sourceChosen: () => void;
@@ -85,7 +86,6 @@ export default function PicSourceChooser(props: OwnProps) {
 		} else {
 			props.cancelChooseImage(originalImage);
 		}
-		props.sourceChosen();
 	};
 
 	const photoCropped = () => {

@@ -397,6 +397,7 @@ const NewRecipe = (props: OwnProps & NewRecipeProps) => {
 							{ width: responsiveWidth(100), marginLeft: 0, marginRight: 0 },
 						]}
 						onPress={Keyboard.dismiss}
+						accessible={false}
 						activeOpacity={1}
 					>
 						{/* recipe name */}

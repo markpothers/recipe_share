@@ -78,7 +78,7 @@ exports[`create chef page createChef functions should display errors after submi
               "text": undefined,
             }
           }
-          accessible={true}
+          accessible={false}
           collapsable={false}
           focusable={true}
           onClick={[Function]}
@@ -1609,7 +1609,7 @@ exports[`create chef page createChef functions should load and render 1`] = `
               "text": undefined,
             }
           }
-          accessible={true}
+          accessible={false}
           collapsable={false}
           focusable={true}
           onClick={[Function]}

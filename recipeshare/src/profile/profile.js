@@ -284,7 +284,7 @@ export default connect(
 		};
 
 		cancelChooseImage = () => {
-			this.setState({ imageFileUri: "" });
+			this.setState({ imageFileUri: "" }, this.sourceChosen);
 		};
 
 		renderPictureChooser = () => {

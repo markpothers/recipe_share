@@ -4,7 +4,7 @@ import DynamicMenu from "./DynamicMenu"
 
 describe("DynamicMenu", () => {
 
-	let mockCloseDynamicMenu
+	let mockCloseDynamicMenu: jest.Mock
 	let mockCallback
 	let buttons
 
@@ -52,12 +52,13 @@ describe("DynamicMenu", () => {
 	})
 
 	test("renders with an outer close container and as many buttons as in list", async () => {
-		const { toJSON, getAllByRole } = await render(
+		const { toJSON, getAllByRole, getByHintText } = await render(
 			<DynamicMenu buttons={buttons} closeDynamicMenu={mockCloseDynamicMenu} />
 		)
 		expect(toJSON()).toMatchSnapshot()
 		const renderedButtons = getAllByRole("button")
 		expect(renderedButtons.length).toEqual(buttons.length + 1)
+		expect(getByHintText("Close menu").props.accessible).toBe(false)
 	})
 
 	test("pressing a button calls the callback", async () => {
@@ -70,11 +71,16 @@ describe("DynamicMenu", () => {
 	})
 
 	test("pressing a button calls the callback", async () => {
-		const { getByHintText } = await render(
+		const { getByHintText, getByRole } = await render(
 			<DynamicMenu buttons={buttons} closeDynamicMenu={mockCloseDynamicMenu} />
 		)
 		await fireEvent.press(getByHintText("Close menu"))
 		expect(mockCloseDynamicMenu).toHaveBeenCalled()
 		expect(mockCloseDynamicMenu).toHaveBeenCalledTimes(1)
+
+		await fireEvent.press(getByRole("button", { name: "Close menu" }))
+		expect(mockCloseDynamicMenu).toHaveBeenCalledTimes(2)
+		getByHintText("Close menu").parent?.props.onAccessibilityEscape()
+		expect(mockCloseDynamicMenu).toHaveBeenCalledTimes(3)
 	})
 })

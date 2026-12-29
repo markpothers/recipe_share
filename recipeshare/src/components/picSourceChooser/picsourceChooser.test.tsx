@@ -89,7 +89,7 @@ describe("picSourceChooser", () => {
 	test("it should be possible to cancel and close", async () => {
 		await fireEvent.press(getByText("Cancel"));
 		expect(mockCancelChooseImage).toHaveBeenCalledWith("mockInitialImageUrl");
-		expect(mockSourceChosen).toHaveBeenCalled();
+		expect(mockSourceChosen).not.toHaveBeenCalled();
 	});
 
 	test("it should be possible to save and close", async () => {
@@ -111,7 +111,7 @@ describe("picSourceChooser", () => {
 
 		await fireEvent.press(getByTextWithIndex("Cancel"));
 		expect(mockCancelChooseImage).toHaveBeenCalledWith("mockInitialImageUrl", "2");
-		expect(mockSourceChosen).toHaveBeenCalled();
+		expect(mockSourceChosen).not.toHaveBeenCalled();
 	});
 
 	test("it should handle save image with index", async () => {

@@ -7,14 +7,16 @@ class MakePicsController < ApplicationController
   def create
     # byebug
     if make_pic_params["chef_id"] == @chef.id || @chef.is_admin == true
-      if make_pic_params[:base64] != ""
-        @make_pic = MakePic.new(recipe_id: make_pic_params[:recipe_id], chef_id: make_pic_params[:chef_id])
-        hex = ApplicationRecord.get_file_name()
-        mediaURL = ApplicationRecord.save_image(Rails.application.credentials.buckets[Rails.env.to_sym][:make_pics], hex, make_pic_params[:base64])
-        @make_pic.image_url = mediaURL
-        @make_pic.hex = hex
-        @make_pic.save
+      if make_pic_params[:base64].blank?
+        render json: { error: true, message: "No image provided" }
+        return
       end
+      @make_pic = MakePic.new(recipe_id: make_pic_params[:recipe_id], chef_id: make_pic_params[:chef_id])
+      hex = ApplicationRecord.get_file_name()
+      mediaURL = ApplicationRecord.save_image(Rails.application.credentials.buckets[Rails.env.to_sym][:make_pics], hex, make_pic_params[:base64])
+      @make_pic.image_url = mediaURL
+      @make_pic.hex = hex
+      @make_pic.save
       if @make_pic.save
         puts @make_pic.errors.full_messages
         @make_pic.image_url = ApplicationRecord.get_signed_url(@make_pic.image_url)

@@ -199,6 +199,7 @@ export const useRecipeDetailsModel = ({ navigation, route }: OwnProps) => {
 			// this.setState({ awaitingServer: true }, async () => {
 			const deleted = await destroyRecipe(recipeDetails.recipe.id, loggedInChef.auth_token);
 			if (deleted) {
+				setDeleteRecipePopUpShowing(false);
 				// this.props.navigation.goBack()
 				navigation.navigate("MyRecipeBook", {
 					screen: "My Recipes",
@@ -366,15 +367,22 @@ export const useRecipeDetailsModel = ({ navigation, route }: OwnProps) => {
 	};
 
 	const cancelChooseImage = () => {
+		setMakePicFileUri("");
 		setChoosingPicSource(false);
 	};
 
 	const saveMakePic = async () => {
+		if (!makePicFileUri) {
+			setChoosingPicSource(false);
+			return;
+		}
 		await recipeAction(
 			() => postMakePic(recipeDetails.recipe.id, loggedInChef.id, loggedInChef.auth_token, makePicFileUri),
 			(makePic: { make_pic: MakePic; make_pic_chef: MakePicChef }) => {
-				dispatch(addMakePic(makePic.make_pic));
-				dispatch(addMakePicChef(makePic.make_pic_chef));
+				if (makePic.make_pic) {
+					dispatch(addMakePic(makePic.make_pic));
+					dispatch(addMakePicChef(makePic.make_pic_chef));
+				}
 				setChoosingPicSource(false);
 			},
 			() => setMakePicFileUri("")

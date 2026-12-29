@@ -120,6 +120,7 @@ export default connect(
 
 		cancelChooseImage = (image) => {
 			this.props.saveChefDetails("image_url", image);
+			this.sourceChosen();
 		};
 
 		submitChef = async () => {
@@ -222,7 +223,7 @@ export default connect(
 			// console.log(this.props.saveChefDetails)
 			return (
 				<SpinachAppContainer scrollingEnabled={true} awaitingServer={this.state.awaitingServer}>
-					<TouchableOpacity activeOpacity={1} onPress={Keyboard.dismiss} style={{ flex: 1 }}>
+					<TouchableOpacity accessible={false} activeOpacity={1} onPress={Keyboard.dismiss} style={{ flex: 1 }}>
 						{this.state.renderOfflineMessage && (
 							<OfflineMessage
 								message={`Sorry, can't do right now.${"\n"}You appear to be offline.`}

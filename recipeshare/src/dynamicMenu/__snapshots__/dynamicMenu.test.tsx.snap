@@ -15,6 +15,7 @@ exports[`DynamicMenu renders with an outer close container and as many buttons a
         "top": "additive",
       }
     }
+    onAccessibilityEscape={[MockFunction]}
     style={
       {
         "flex": 1,
@@ -41,7 +42,7 @@ exports[`DynamicMenu renders with an outer close container and as many buttons a
           "text": undefined,
         }
       }
-      accessible={true}
+      accessible={false}
       collapsable={false}
       focusable={true}
       onClick={[Function]}
@@ -530,6 +531,48 @@ exports[`DynamicMenu renders with an outer close container and as many buttons a
           </Text>
         </View>
       </View>
+      <View
+        accessibilityLabel="Close menu"
+        accessibilityRole="button"
+        accessibilityState={
+          {
+            "busy": undefined,
+            "checked": undefined,
+            "disabled": undefined,
+            "expanded": undefined,
+            "selected": undefined,
+          }
+        }
+        accessibilityValue={
+          {
+            "max": undefined,
+            "min": undefined,
+            "now": undefined,
+            "text": undefined,
+          }
+        }
+        accessible={true}
+        collapsable={false}
+        focusable={true}
+        onBlur={[Function]}
+        onClick={[Function]}
+        onFocus={[Function]}
+        onResponderGrant={[Function]}
+        onResponderMove={[Function]}
+        onResponderRelease={[Function]}
+        onResponderTerminate={[Function]}
+        onResponderTerminationRequest={[Function]}
+        onStartShouldSetResponder={[Function]}
+        style={
+          {
+            "height": 93.38000000000001,
+            "left": 0,
+            "position": "absolute",
+            "top": 1000.5,
+            "width": 150,
+          }
+        }
+      />
     </View>
   </RNCSafeAreaView>
 </Modal>

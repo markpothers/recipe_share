@@ -77,7 +77,7 @@ const RecipesList = (props: RecipesListProps) => {
 
 	return (
 		<SpinachAppContainer awaitingServer={model.awaitingServer} scrollingEnabled={false}>
-			<TouchableOpacity activeOpacity={1} onPress={Keyboard.dismiss}>
+			<TouchableOpacity accessible={false} activeOpacity={1} onPress={Keyboard.dismiss}>
 				{model.renderOfflineMessage && (
 					<OfflineMessage
 						message={`Sorry, can't do that right now.${"\n"}You appear to be offline.`}

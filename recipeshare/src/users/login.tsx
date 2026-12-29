@@ -241,7 +241,7 @@ export default function Login(props: OwnProps) {
 				/>
 			)}
 			{thanksForRegisteringPopupShowing && renderThanksForRegisteringAlertPopup()}
-			<TouchableOpacity activeOpacity={1} onPress={Keyboard.dismiss} style={{ flex: 1 }}>
+			<TouchableOpacity accessible={false} activeOpacity={1} onPress={Keyboard.dismiss} style={{ flex: 1 }}>
 				<View style={styles.logoContainer}>
 					<Image style={styles.logo} resizeMode={"contain"} source={yellowLogo} />
 				</View>

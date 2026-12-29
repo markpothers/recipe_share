@@ -1,4 +1,4 @@
-import { Animated, Modal, Text, TouchableOpacity } from "react-native"
+import { Animated, Modal, Pressable, Text, TouchableOpacity } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import React, { useEffect, useState } from "react"
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from "react-native-responsive-dimensions" //eslint-disable-line no-unused-vars
@@ -88,10 +88,11 @@ export default function DynamicMenu(props: Props) {
 			transparent={true}
 			visible={true}
 		>
-			<SafeAreaView style={{ flex: 1 }}>
+			<SafeAreaView style={{ flex: 1 }} onAccessibilityEscape={closeDynamicMenu}>
 				<TouchableOpacity
 					style={styles.dynamicMenuOuterContainer}
 					onPress={closeDynamicMenu}
+					accessible={false}
 					accessibilityRole="button"
 					accessibilityHint="Close menu"
 				>
@@ -112,6 +113,18 @@ export default function DynamicMenu(props: Props) {
 					>
 						{renderButtons()}
 					</Animated.View>
+					<Pressable
+						style={{
+							position: "absolute",
+							top: responsiveHeight(75),
+							left: 0,
+							width: responsiveWidth(20),
+							height: responsiveHeight(7),
+						}}
+						onPress={closeDynamicMenu}
+						accessibilityRole="button"
+						accessibilityLabel="Close menu"
+					/>
 				</TouchableOpacity>
 			</SafeAreaView>
 		</Modal >
