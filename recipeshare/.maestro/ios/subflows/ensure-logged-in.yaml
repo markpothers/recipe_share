@@ -3,7 +3,8 @@ appId: host.exp.Exponent
 - runFlow: open-app.yaml
 - runFlow:
     when:
-      visible: ".*Welcome, chef!.*"
+      visible:
+        id: "usernameInput"
     file: login-chel.yaml
 - extendedWaitUntil:
     visible: "My Recipe Book"

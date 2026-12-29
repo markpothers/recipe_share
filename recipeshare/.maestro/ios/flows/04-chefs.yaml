@@ -38,8 +38,10 @@ env:
     visible: ".*Trillius Prime.*"
     timeout: 20000
 
-# iOS collapses the chef card into one accessibility node, so tap the unique profile line.
-- tapOn: ".*Trillius Prime.*"
+# The chef card is one accessibility node, so tap the avatar on its right side.
+- tapOn:
+    text: "Chel, Trillius Prime.*"
+    point: "87%,50%"
 - extendedWaitUntil:
     visible: "Chef Details"
     timeout: 20000
@@ -56,10 +58,9 @@ env:
 - tapOn: "Chefs Following Me"
 - runFlow: ../subflows/open-kabob.yaml
 - assertVisible: ".*[Ff]ollow.*"
-- tapOn:
-    point: "20%,55%"
+- tapOn: "Close menu"
 - extendedWaitUntil:
-    notVisible: "Create new recipe"
+    notVisible: "Close menu"
     timeout: 10000
 - tapOn:
     point: "8%,12%"
@@ -75,9 +76,9 @@ env:
 - inputText: "Pothers"
 - runFlow: ../subflows/dismiss-keyboard.yaml
 - extendedWaitUntil:
-    visible: ".*Pothers.*"
+    visible: "Pothers, .*"
     timeout: 20000
-- tapOn: ".*Pothers.*"
+- tapOn: "Pothers, .*"
 - extendedWaitUntil:
     visible: "Chef Details"
     timeout: 20000

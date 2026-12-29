@@ -1,14 +1,7 @@
 appId: host.exp.Exponent
 ---
-# iOS collapses the profile kabob into one node, so tap Edit Profile by position.
 - runFlow: open-kabob.yaml
-- tapOn:
-    point: "68%,18%"
-- runFlow:
-    when:
-      visible: "Are you sure?"
-    commands:
-      - tapOn: ".*Cancel.*"
+- tapOn: ".*Edit Profile"
 - extendedWaitUntil:
     visible: "Update your profile & password"
     timeout: 15000

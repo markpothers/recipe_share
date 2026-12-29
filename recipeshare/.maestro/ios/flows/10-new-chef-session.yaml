@@ -1,60 +1,19 @@
 appId: host.exp.Exponent
-name: Activate is done outside Maestro; log in as the new chef
+name: Log in as the new chef, save a recipe and check the profile
 env:
   EXPO_URL: exp://192.168.1.200:8081
-  LOGIN_EMAIL: maestro.ios.chef.dec29@example.com
+  LOGIN_EMAIL: maestro.ios.chef.dec29b@example.com
   LOGIN_PASSWORD: "123456"
-  NEW_USERNAME: MaestroIosChefDec29
+  NEW_USERNAME: MaestroIosChefDec29b
+  RECIPE_NAME: MaestroIosChefRecipeDec29b
 ---
-- runFlow: ../subflows/open-app.yaml
-- runFlow:
-    when:
-      visible: "My Recipe Book"
-    file: ../subflows/logout.yaml
-- extendedWaitUntil:
-    visible: ".*Welcome, chef!.*"
-    timeout: 20000
+- runFlow: ../subflows/open-login.yaml
 - runFlow: ../subflows/login-chef.yaml
+# Saving a recipe opened from Profile can't navigate to My Recipes, so create it first.
+- runFlow: ../subflows/create-recipe.yaml
 - runFlow: ../subflows/open-drawer.yaml
 - tapOn: ".*My profile.*"
 - extendedWaitUntil:
-    visible: "Profile"
+    visible: ${NEW_USERNAME}
     timeout: 15000
-- assertVisible: ${NEW_USERNAME}
-- assertVisible: "Disposable Maestro iOS chef"
-- runFlow: ../subflows/open-kabob.yaml
-- tapOn:
-    point: "62%,13%"
-- extendedWaitUntil:
-    visible: "Create a New Recipe"
-    timeout: 20000
-- runFlow: ../subflows/scroll-form-bottom.yaml
-- tapOn:
-    point: "30%,91%"
-- extendedWaitUntil:
-    visible: "Are you sure you want to clear this form and start a new recipe?"
-    timeout: 10000
-- tapOn:
-    id: "yesButton"
-- runFlow: ../subflows/scroll-form-top.yaml
-- tapOn:
-    point: "40%,25%"
-- eraseText: 100
-- inputText: "MaestroIosChefRecipeDec29"
-- runFlow: ../subflows/dismiss-form-keyboard.yaml
-- runFlow: ../subflows/scroll-form-bottom.yaml
-- tapOn:
-    point: "70%,91%"
-- waitForAnimationToEnd
-- runFlow:
-    when:
-      visible: "Create a New Recipe"
-    commands:
-      - tapOn:
-          point: "8%,12%"
-- runFlow: ../subflows/open-drawer.yaml
-- tapOn: ".*My recipe book.*"
-- tapOn: "My Recipes"
-- extendedWaitUntil:
-    visible: "MaestroIosChefRecipeDec29"
-    timeout: 30000
+- assertVisible: "Disposable Maestro iOS chef.*"

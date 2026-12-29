@@ -1,0 +1,13 @@
+appId: host.exp.Exponent
+name: Start a recipe before going offline
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+  RECIPE_NAME: MaestroIosFinalizeDec29b
+---
+- runFlow: ../subflows/open-login.yaml
+- runFlow: ../subflows/login-chel.yaml
+- runFlow: ../subflows/open-new-recipe.yaml
+- runFlow: ../subflows/name-recipe.yaml
+- runFlow: ../subflows/scroll-form-bottom.yaml

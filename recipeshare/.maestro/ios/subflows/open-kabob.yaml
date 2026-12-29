@@ -1,12 +1,17 @@
 appId: host.exp.Exponent
 ---
-# Expo Go's Tools gear sits on the right of the header. Tap the left side of the action button.
+# Expo Go's Tools gear covers most of the action button, so tap its left edge.
 - tapOn:
-    point: "80%,11%"
+    text: "Open action menu"
+    point: "3%,60%"
 - runFlow:
     when:
       visible: "Go home"
     commands:
       - tapOn: "Close"
       - tapOn:
-          point: "80%,11%"
+          text: "Open action menu"
+          point: "3%,60%"
+- extendedWaitUntil:
+    visible: "Close menu"
+    timeout: 10000

@@ -2,53 +2,9 @@ appId: host.exp.Exponent
 name: Register a disposable chef
 env:
   EXPO_URL: exp://192.168.1.200:8081
-  NEW_EMAIL: maestro.ios.chef.dec29@example.com
-  NEW_USERNAME: MaestroIosChefDec29
+  NEW_EMAIL: maestro.ios.chef.dec29b@example.com
+  NEW_USERNAME: MaestroIosChefDec29b
   NEW_PASSWORD: "123456"
+  NEW_ABOUT: "Disposable Maestro iOS chef"
 ---
-- runFlow: ../subflows/open-app.yaml
-- runFlow:
-    when:
-      visible: "My Recipe Book"
-    file: ../subflows/logout.yaml
-- extendedWaitUntil:
-    visible: ".*Welcome, chef!.*"
-    timeout: 20000
-# Login collapses into one node. Register sits under Remember email.
-- tapOn:
-    point: "25%,73%"
-- extendedWaitUntil:
-    visible: ".*Please register and click.*"
-    timeout: 15000
-# Register fields are mostly missing from the iOS tree, so fill them by position.
-- tapOn:
-    point: "50%,26%"
-- inputText: ${NEW_EMAIL}
-- runFlow: ../subflows/dismiss-keyboard.yaml
-- tapOn:
-    point: "50%,32%"
-- inputText: ${NEW_USERNAME}
-- runFlow: ../subflows/dismiss-keyboard.yaml
-- tapOn:
-    point: "50%,48%"
-- inputText: "Disposable Maestro iOS chef"
-- runFlow: ../subflows/dismiss-keyboard.yaml
-- tapOn:
-    point: "50%,58%"
-- inputText: ${NEW_PASSWORD}
-- runFlow: ../subflows/dismiss-keyboard.yaml
-- tapOn:
-    point: "50%,65%"
-- inputText: ${NEW_PASSWORD}
-- runFlow: ../subflows/dismiss-keyboard.yaml
-- tapOn:
-    point: "75%,71%"
-- tapOn:
-    point: "75%,78%"
-- tapOn:
-    point: "75%,91%"
-- extendedWaitUntil:
-    visible: ".*Thanks so much for registering.*"
-    timeout: 20000
-- tapOn:
-    id: "yesButton"
+- runFlow: ../subflows/register-chef.yaml

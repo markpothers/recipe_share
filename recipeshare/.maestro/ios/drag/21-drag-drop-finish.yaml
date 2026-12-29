@@ -1,0 +1,10 @@
+appId: host.exp.Exponent
+name: Confirm instruction reorder and clear the form
+---
+- extendedWaitUntil:
+    visible:
+      text: "step 2"
+      above: "step 1"
+    timeout: 10000
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- runFlow: ../subflows/clear-form.yaml

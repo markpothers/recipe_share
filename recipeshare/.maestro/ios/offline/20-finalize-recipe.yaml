@@ -1,0 +1,20 @@
+appId: host.exp.Exponent
+name: Finalize the interrupted recipe once back online
+env:
+  RECIPE_NAME: MaestroIosFinalizeDec29b
+---
+# The button label carries an icon prefix, which tells it apart from the header.
+- tapOn: ".+, Finalize Recipe"
+- extendedWaitUntil:
+    visible: "My Recipes"
+    timeout: 30000
+- runFlow: ../subflows/go-browse.yaml
+- runFlow:
+    file: ../subflows/search-recipes.yaml
+    env:
+      SEARCH_TERM: ${RECIPE_NAME}
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: ${RECIPE_NAME}
+    timeout: 30000

@@ -1,0 +1,11 @@
+appId: host.exp.Exponent
+---
+- runFlow: open-app.yaml
+- runFlow:
+    when:
+      visible: "My Recipe Book"
+    file: logout.yaml
+- extendedWaitUntil:
+    visible:
+      id: "usernameInput"
+    timeout: 20000

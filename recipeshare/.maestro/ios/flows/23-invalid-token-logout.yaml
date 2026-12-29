@@ -2,14 +2,10 @@ appId: host.exp.Exponent
 name: Invalid token like returns to login
 ---
 # Run ios/scripts/invalidate-token.py after 23-invalid-token-prepare.yaml.
-- scrollUntilVisible:
-    element:
-      id: "likeButton"
-    direction: DOWN
-    timeout: 15000
 - tapOn:
     id: "likeButton"
     index: 0
 - extendedWaitUntil:
-    visible: ".*Welcome, chef!.*"
+    visible:
+      id: "usernameInput"
     timeout: 30000

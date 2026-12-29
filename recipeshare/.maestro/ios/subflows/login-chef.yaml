@@ -1,16 +1,18 @@
 appId: host.exp.Exponent
 ---
-- tapOn:
-    point: "50%,53%"
 - runFlow: clear-email.yaml
 - inputText: ${LOGIN_EMAIL}
+- assertVisible:
+    id: "usernameInput"
+    text: ${LOGIN_EMAIL}
 - tapOn:
-    point: "50%,60%"
-- eraseText: 10
+    id: "passwordInput"
+    point: "75%,50%"
+- eraseText: 30
 - inputText: ${LOGIN_PASSWORD}
-- runFlow: dismiss-keyboard.yaml
+- tapOn: ".*Welcome, chef!.*"
 - tapOn:
-    point: "50%,79%"
+    id: "loginButton"
 - runFlow:
     when:
       visible: "Not Now"

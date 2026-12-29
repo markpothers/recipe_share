@@ -1,0 +1,16 @@
+appId: host.exp.Exponent
+name: Offline recipe list cache
+---
+- tapOn: "Top Recipes"
+- extendedWaitUntil:
+    visible: ".*You appear to be offline[\\s\\S]*"
+    timeout: 15000
+- swipe:
+    start: "20%,19%"
+    end: "80%,19%"
+    duration: 400
+- tapOn: "Newest Recipes"
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 30000

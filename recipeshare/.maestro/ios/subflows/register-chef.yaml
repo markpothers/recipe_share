@@ -1,0 +1,45 @@
+appId: host.exp.Exponent
+---
+- runFlow: open-login.yaml
+- tapOn:
+    id: "registerButton"
+- extendedWaitUntil:
+    visible:
+      id: "emailInput"
+    timeout: 15000
+- tapOn:
+    id: "emailInput"
+- inputText: ${NEW_EMAIL}
+- runFlow: dismiss-keyboard.yaml
+- tapOn:
+    id: "usernameInput"
+- inputText: ${NEW_USERNAME}
+- runFlow: dismiss-keyboard.yaml
+- tapOn:
+    id: "profileInput"
+- inputText: ${NEW_ABOUT}
+- tapOn: ".*Please register and click.*"
+- tapOn:
+    id: "passwordInput"
+    point: "75%,50%"
+- inputText: ${NEW_PASSWORD}
+- runFlow: dismiss-keyboard.yaml
+- tapOn:
+    id: "passwordConfirmationInput"
+- inputText: ${NEW_PASSWORD}
+- runFlow: dismiss-keyboard.yaml
+- tapOn:
+    id: "tAndCAgreedButton"
+- tapOn:
+    id: "privacyPolicyAgreedButton"
+- tapOn:
+    id: "submitButton"
+- extendedWaitUntil:
+    visible: ".*Thanks so much for registering.*"
+    timeout: 20000
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    visible:
+      id: "registerButton"
+    timeout: 15000

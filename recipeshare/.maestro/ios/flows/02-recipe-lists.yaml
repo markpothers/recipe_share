@@ -243,8 +243,10 @@ env:
     visible:
       id: "recipeListFlatList"
     timeout: 15000
+# A second copy of the clear button sits hidden behind the tabs, so use the visible one.
 - tapOn:
     id: "deleteSearchTermButton"
+    index: 1
 - extendedWaitUntil:
     visible:
       id: "recipeCard"
@@ -259,6 +261,12 @@ env:
     visible: "Apply filters to recipes list"
     timeout: 15000
 - tapOn: "Vegetarian"
+- runFlow:
+    file: ../subflows/pick-next.yaml
+    env:
+      PICKER: cuisines
+      PICKED: American
+# The serves picker is left out: opening it crashes the app on iOS.
 # iOS keeps the button label on two lines, so a single-line regex misses it.
 - tapOn: ".*Apply[\\s\\S]*Close.*"
 - extendedWaitUntil:

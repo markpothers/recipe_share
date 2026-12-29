@@ -1,10 +1,27 @@
 appId: host.exp.Exponent
 ---
-# Finger-down swipes move the form back to Recipe Name. Left-edge swipes hit drag handles.
+# Swipes that start on the draggable lists don't scroll the form, so fling from a heading.
 - repeat:
-    times: 22
+    times: 4
+    while:
+      visible: "Ingredients|Instructions"
     commands:
       - swipe:
-          start: "50%,28%"
-          end: "50%,82%"
-          duration: 400
+          from: "Ingredients|Instructions"
+          direction: DOWN
+          duration: 100
+- repeat:
+    times: 6
+    while:
+      notVisible: "Recipe Name"
+    commands:
+      - swipe:
+          start: "50%,25%"
+          end: "50%,90%"
+          duration: 150
+- assertVisible: "Recipe Name"
+# Let the fling's momentum finish before the next tap.
+- extendedWaitUntil:
+    visible: "pause for momentum"
+    timeout: 2500
+    optional: true

@@ -1,0 +1,22 @@
+appId: host.exp.Exponent
+name: Open the seeded New Recipe form for drag-and-drop
+env:
+  EXPO_URL: exp://192.168.1.200:8081
+  CHEL_EMAIL: eric_mccullough@hettinger.co
+  CHEL_PASSWORD: "123456"
+---
+# Run scripts/run-drag-drop.sh, which drags rows between these steps.
+- runFlow: ../subflows/ensure-logged-in.yaml
+- runFlow: ../subflows/open-new-recipe.yaml
+- scrollUntilVisible:
+    element: "show blog switch"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- swipe:
+    start: "50%,70%"
+    end: "50%,30%"
+    duration: 800
+- assertVisible:
+    text: "Chicken"
+    above: "Brown rice"

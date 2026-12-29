@@ -1,19 +1,14 @@
 appId: host.exp.Exponent
-name: Offline recipe list cache
+name: Load the recipe list before going offline
 env:
   EXPO_URL: exp://192.168.1.200:8081
   CHEL_EMAIL: eric_mccullough@hettinger.co
   CHEL_PASSWORD: "123456"
 ---
+# Run scripts/run-offline.sh, which toggles the app offline between these steps.
 - runFlow: ../subflows/ensure-logged-in.yaml
 - runFlow: ../subflows/go-browse.yaml
-- assertVisible:
-    id: "recipeCard"
-- toggleAirplaneMode
-- tapOn: "Top Recipes"
-- tapOn: "Newest Recipes"
 - extendedWaitUntil:
     visible:
       id: "recipeCard"
-    timeout: 90000
-- toggleAirplaneMode
+    timeout: 30000

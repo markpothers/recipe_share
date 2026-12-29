@@ -1,0 +1,5 @@
+appId: host.exp.Exponent
+---
+- runFlow: open-new-recipe.yaml
+- runFlow: name-recipe.yaml
+- runFlow: submit-recipe.yaml

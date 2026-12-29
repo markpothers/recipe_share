@@ -9,7 +9,7 @@ adb reverse tcp:3000 tcp:3000
 maestro test recipeshare/.maestro
 ```
 
-Comment edit is intentionally absent. iOS is not covered. Request-shape checks for `offset` and `search_term` stay in Jest (`RecipeList.te.test.js`) because Maestro cannot see HTTP. Camera and speech stay manual.
+Comment edit is intentionally absent. iOS flows are in `ios/`. Request-shape checks for `offset` and `search_term` stay in Jest (`RecipeList.te.test.js`) because Maestro cannot see HTTP. Camera and speech stay manual.
 
 Do not point these flows at production. Destructive deletes use disposable recipes and chefs only.
 

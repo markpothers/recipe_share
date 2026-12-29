@@ -1,0 +1,12 @@
+appId: host.exp.Exponent
+---
+- runFlow: scroll-form-bottom.yaml
+- tapOn: ".*Submit"
+- extendedWaitUntil:
+    visible: "My Recipes"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "recipeNameButton"
+      text: ${RECIPE_NAME}
+    timeout: 30000

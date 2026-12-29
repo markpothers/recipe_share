@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Replace the iOS simulator Expo Go session token with an invalid marker.
 
-Expo Go must be logged in as the disposable chef MaestroIosPasswordDec29.
+Expo Go must be logged in as the disposable chef MaestroIosPasswordDec29b.
 Prints only whether the replacement stuck. Does not print the stored token.
 """
 
@@ -15,7 +15,7 @@ import urllib.request
 from urllib.parse import urlparse
 
 MARKER = "invalid-maestro-token"
-DISPOSABLE_CHEF_ID = 49
+DISPOSABLE_CHEF_EMAIL = "maestro.ios.password.dec29b@example.com"
 INSPECTOR = "http://127.0.0.1:8081/json/list"
 
 
@@ -127,7 +127,7 @@ REPLACE = f"""
   }}
   if (!store) return JSON.stringify({{ ok: false, reason: 'store' }});
   const chef = store.getState().root.loggedInChef;
-  if (chef.id !== {DISPOSABLE_CHEF_ID}) return JSON.stringify({{ ok: false, reason: 'chef', chefId: chef.id }});
+  if (chef.e_mail !== {json.dumps(DISPOSABLE_CHEF_EMAIL)}) return JSON.stringify({{ ok: false, reason: 'chef', chefId: chef.id }});
   expo.modules.ExpoSecureStore.setValueWithKeySync(marker, 'token', options);
   store.dispatch({{
     type: 'root/updateLoggedInChef',

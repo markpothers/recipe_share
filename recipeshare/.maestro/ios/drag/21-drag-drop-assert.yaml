@@ -1,0 +1,12 @@
+appId: host.exp.Exponent
+name: Confirm ingredient reorder, then show instruction rows
+---
+- extendedWaitUntil:
+    visible:
+      text: "Brown rice"
+      above: "Chicken"
+    timeout: 10000
+- runFlow: ../subflows/scroll-form-bottom.yaml
+- assertVisible:
+    text: "step 1"
+    above: "step 2"

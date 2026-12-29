@@ -1,0 +1,12 @@
+appId: host.exp.Exponent
+---
+# Dev Metro seeds the form and a previous draft can be restored, so clear it first.
+- runFlow: open-kabob.yaml
+- tapOn: ".*Create new recipe"
+- extendedWaitUntil:
+    visible: "Create a New Recipe|Finalize Recipe"
+    timeout: 20000
+- runFlow: scroll-form-bottom.yaml
+- runFlow: clear-form.yaml
+- runFlow: scroll-form-top.yaml
+- assertVisible: "My test short recipe"

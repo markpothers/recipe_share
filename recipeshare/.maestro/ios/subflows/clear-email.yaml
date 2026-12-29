@@ -1,14 +1,20 @@
 appId: host.exp.Exponent
 ---
-# On iOS a tap near the end of a long email can leave the cursor mid-text,
-# so erase, move the cursor past the remainder, and erase again.
+# iOS can leave the cursor mid-text, so keep moving it to the end until the field is empty.
 - tapOn:
-    point: "85%,53%"
-- waitForAnimationToEnd:
-    timeout: 2000
+    id: "usernameInput"
+    point: "98%,50%"
 - repeat:
-    times: 3
+    times: 6
+    while:
+      visible:
+        id: "usernameInput"
+        text: "(?!e-mail$).+"
     commands:
       - tapOn:
-          point: "87%,53%"
-      - eraseText: 45
+          id: "usernameInput"
+          point: "98%,50%"
+      - eraseText: 50
+- assertNotVisible:
+    id: "usernameInput"
+    text: "(?!e-mail$).+"

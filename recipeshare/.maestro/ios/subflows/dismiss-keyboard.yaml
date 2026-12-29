@@ -1,7 +1,6 @@
 appId: host.exp.Exponent
 ---
-# hideKeyboard fails on this iOS Expo Go session. Return dismisses the keyboard
-# when it is showing. Divider swipes can reopen it, so callers dismiss again.
+# hideKeyboard is unreliable on this iOS Expo Go session, so use the Return key.
 - runFlow:
     when:
       visible: "return"

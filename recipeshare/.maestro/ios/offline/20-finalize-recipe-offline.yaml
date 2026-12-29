@@ -1,0 +1,8 @@
+appId: host.exp.Exponent
+name: Interrupted save offers Finalize Recipe
+---
+- tapOn: ".*Submit"
+- extendedWaitUntil:
+    visible: ".*can't save your recipe right now[\\s\\S]*"
+    timeout: 20000
+- assertVisible: "Finalize Recipe"

@@ -1,18 +1,31 @@
 appId: host.exp.Exponent
 ---
-# Nested ingredient lists swallow ordinary scrolls once Add ingredient is on screen.
-# Drag the divider under that button so the outer form reaches Clear and Submit.
-# Those swipes can focus a field, so dismiss the keyboard afterwards.
-- runFlow: dismiss-form-keyboard.yaml
+# Swipes that start on the draggable ingredient or instruction lists don't scroll
+# the form, so fling from the headings around them.
 - repeat:
-    times: 25
-    commands:
-      - scroll
-- repeat:
-    times: 14
+    times: 15
+    while:
+      notVisible: "show blog switch|Instructions"
     commands:
       - swipe:
-          start: "50%,86%"
-          end: "50%,40%"
-          duration: 400
-- runFlow: dismiss-form-keyboard.yaml
+          start: "50%,65%"
+          end: "50%,30%"
+          duration: 700
+- runFlow:
+    when:
+      visible: "show blog switch"
+    commands:
+      - swipe:
+          from: "Full recipe"
+          direction: UP
+          duration: 100
+- extendedWaitUntil:
+    visible: "Instructions"
+    timeout: 10000
+- swipe:
+    from: "Instructions"
+    direction: UP
+    duration: 150
+- extendedWaitUntil:
+    visible: ".*Clear"
+    timeout: 10000

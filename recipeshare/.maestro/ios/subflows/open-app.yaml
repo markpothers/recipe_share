@@ -28,3 +28,6 @@ appId: host.exp.Exponent
       visible: "Not Now"
     commands:
       - tapOn: "Not Now"
+- extendedWaitUntil:
+    visible: "My Recipe Book|.*Welcome, chef!.*"
+    timeout: 40000

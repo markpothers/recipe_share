@@ -1,0 +1,9 @@
+appId: host.exp.Exponent
+---
+- tapOn:
+    text: "My test short recipe"
+    point: "95%,50%"
+- eraseText: 40
+- inputText: ${RECIPE_NAME}
+- tapOn: "Recipe Name"
+- assertVisible: ${RECIPE_NAME}

@@ -1,0 +1,11 @@
+appId: host.exp.Exponent
+---
+- tapOn: ".*Clear"
+- extendedWaitUntil:
+    visible: "Are you sure you want to clear this form and start a new recipe?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    visible: "Create a New Recipe"
+    timeout: 10000

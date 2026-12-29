@@ -1,0 +1,22 @@
+appId: host.exp.Exponent
+---
+- tapOn:
+    id: "recipeNameButton"
+    text: ${RECIPE_NAME}
+- extendedWaitUntil:
+    visible: "Recipe Details"
+    timeout: 20000
+- runFlow: open-kabob.yaml
+- tapOn: ".*Delete recipe"
+- extendedWaitUntil:
+    visible: "Are you sure you want to delete this recipe?"
+    timeout: 10000
+- tapOn:
+    id: "yesButton"
+- extendedWaitUntil:
+    notVisible: "Are you sure you want to delete this recipe?"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "My Recipes"
+    timeout: 15000
+- assertNotVisible: ${RECIPE_NAME}

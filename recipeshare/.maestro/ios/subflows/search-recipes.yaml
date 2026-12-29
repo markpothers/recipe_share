@@ -26,6 +26,7 @@ appId: host.exp.Exponent
     commands:
       - tapOn:
           id: "deleteSearchTermButton"
+# searchTermInput is usually missing from the iOS tree, so tap the field by position.
 # The iOS field can keep the previous term after a clear tap, so erase before typing.
 - tapOn:
     point: "50%,27%"
