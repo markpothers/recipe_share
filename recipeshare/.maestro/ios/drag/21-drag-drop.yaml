@@ -8,15 +8,16 @@ env:
 # Run scripts/run-drag-drop.sh, which drags rows between these steps.
 - runFlow: ../subflows/ensure-logged-in.yaml
 - runFlow: ../subflows/open-new-recipe.yaml
-- scrollUntilVisible:
-    element: "show blog switch"
-    direction: DOWN
-    centerElement: true
-    timeout: 30000
-- swipe:
-    start: "50%,70%"
-    end: "50%,30%"
-    duration: 800
+- repeat:
+    times: 8
+    while:
+      notVisible: "Pasta"
+    commands:
+      - swipe:
+          start: "30%,75%"
+          end: "30%,40%"
+          duration: 600
+- waitForAnimationToEnd
 - assertVisible:
     text: "Chicken"
     above: "Brown rice"

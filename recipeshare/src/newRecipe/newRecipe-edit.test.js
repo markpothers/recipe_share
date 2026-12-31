@@ -88,6 +88,7 @@ describe("New Recipe page", () => {
 					<NewRecipe
 						navigation={{
 							navigate: mockNavigate,
+							getState: () => ({ routeNames: ["MyRecipeBook", "NewRecipe"] }),
 							setParams: jest.fn(),
 							setOptions: jest.fn(),
 						}}
@@ -252,6 +253,7 @@ describe("New Recipe page", () => {
 					<NewRecipe
 						navigation={{
 							navigate: mockNavigate,
+							getState: () => ({ routeNames: ["MyRecipeBook", "NewRecipe"] }),
 							setParams: jest.fn(),
 							setOptions: jest.fn(),
 						}}
@@ -298,6 +300,7 @@ describe("New Recipe page", () => {
 					<NewRecipe
 						navigation={{
 							navigate: mockNavigate,
+							getState: () => ({ routeNames: ["MyRecipeBook", "NewRecipe"] }),
 							setParams: jest.fn(),
 							setOptions: jest.fn(),
 						}}
@@ -361,6 +364,7 @@ describe("New Recipe page", () => {
 					<NewRecipe
 						navigation={{
 							navigate: mockNavigate,
+							getState: () => ({ routeNames: ["MyRecipeBook", "NewRecipe"] }),
 							setParams: jest.fn(),
 							setOptions: jest.fn(),
 						}}

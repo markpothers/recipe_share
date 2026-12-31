@@ -1,6 +1,5 @@
 appId: host.exp.Exponent
 ---
-# The closed iOS picker hides its value from accessibility, so reopen the wheel to check it.
 - tapOn:
     id: "${PICKER} picker"
 - extendedWaitUntil:
@@ -14,13 +13,6 @@ appId: host.exp.Exponent
     notVisible:
       id: "iosPicker"
     timeout: 10000
-- tapOn:
+- assertVisible:
     id: "${PICKER} picker"
-- extendedWaitUntil:
-    visible: ${PICKED}
-    timeout: 10000
-- tapOn: "Close"
-- extendedWaitUntil:
-    notVisible:
-      id: "iosPicker"
-    timeout: 10000
+    text: "${PICKED}"

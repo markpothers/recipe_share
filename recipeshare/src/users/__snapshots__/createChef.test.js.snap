@@ -492,7 +492,7 @@ exports[`create chef page createChef functions should display errors after submi
                           "max": undefined,
                           "min": undefined,
                           "now": undefined,
-                          "text": undefined,
+                          "text": "United States",
                         }
                       }
                       accessible={true}
@@ -1903,7 +1903,7 @@ exports[`create chef page createChef functions should load and render 1`] = `
                           "max": undefined,
                           "min": undefined,
                           "now": undefined,
-                          "text": undefined,
+                          "text": "United States",
                         }
                       }
                       accessible={true}

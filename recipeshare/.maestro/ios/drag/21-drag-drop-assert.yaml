@@ -6,7 +6,16 @@ name: Confirm ingredient reorder, then show instruction rows
       text: "Brown rice"
       above: "Chicken"
     timeout: 10000
-- runFlow: ../subflows/scroll-form-bottom.yaml
+- repeat:
+    times: 8
+    while:
+      notVisible: "step 3"
+    commands:
+      - swipe:
+          start: "30%,75%"
+          end: "30%,40%"
+          duration: 600
+- waitForAnimationToEnd
 - assertVisible:
     text: "step 1"
     above: "step 2"

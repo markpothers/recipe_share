@@ -7,7 +7,7 @@ name: Confirm ingredient reorder, then show instruction rows
       above: "Chicken"
     timeout: 10000
 - scrollUntilVisible:
-    element: "step 1"
+    element: "step 2"
     direction: DOWN
     timeout: 20000
 - assertVisible:

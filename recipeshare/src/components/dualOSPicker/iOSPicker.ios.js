@@ -10,7 +10,7 @@ let IOSPickerTimer; // this variable makes the timer available across methods
 export default class IOSPicker extends React.PureComponent {
 	choicesPicker = () => {
 		return this.props.choices.map((option) => {
-			return <Picker.Item style={styles.pickerText} key={option} label={option} value={option} />;
+			return <Picker.Item style={styles.pickerText} key={option} label={String(option)} value={option} />;
 		});
 	};
 

@@ -9,11 +9,12 @@ env:
 ---
 - runFlow: ../subflows/open-login.yaml
 - runFlow: ../subflows/login-chef.yaml
-# Saving a recipe opened from Profile can't navigate to My Recipes, so create it first.
-- runFlow: ../subflows/create-recipe.yaml
 - runFlow: ../subflows/open-drawer.yaml
 - tapOn: ".*My profile.*"
 - extendedWaitUntil:
     visible: ${NEW_USERNAME}
     timeout: 15000
 - assertVisible: "Disposable Maestro iOS chef.*"
+# Saving from Profile should land on My Recipes.
+- runFlow: ../subflows/create-recipe.yaml
+- assertNotVisible: ".*NAVIGATE[\\s\\S]*"

@@ -9,6 +9,7 @@ import { Provider } from "react-redux";
 import React from "react";
 import { configureStore } from "@reduxjs/toolkit";
 import { ingredients } from "../../__mocks__/data/ingredients";
+import { responsiveWidth } from "react-native-responsive-dimensions";
 
 // import { act } from "react-dom/test-utils";
 
@@ -71,6 +72,7 @@ describe("New Recipe page", () => {
 
 			navigation = {
 				navigate: mockNavigate,
+				getState: () => ({ routeNames: ["MyRecipeBook", "NewRecipe"] }),
 				setParams: mockSetParams,
 				setOptions: mockSetOptions,
 			};
@@ -325,6 +327,17 @@ describe("New Recipe page", () => {
 			await fireEvent.changeText(getByPlaceholderText("Instructions: step 1"), "Fry the bacon");
 			expect(getByPlaceholderText("Instructions: step 1").props.value).toStrictEqual("Fry the bacon");
 		});
+		test("only the drag handles capture swipes on the ingredient and instruction lists", async () => {
+			await fireEvent.press(getByText("Add ingredient"));
+			await fireEvent.press(getByText("Add instruction"));
+			for (const placeholder of ["Ingredient 1", "Instructions: step 1"]) {
+				let list = getByPlaceholderText(placeholder);
+				while (list && !list.props.onDragBegin) {
+					list = list.parent;
+				}
+				expect(list.props.dragHitSlop).toEqual({ left: 0, width: responsiveWidth(12) });
+			}
+		});
 		test("it should be possible to delete an instruction", async () => {
 			await fireEvent.press(getByText("Add instruction"));
 			expect(getByPlaceholderText("Instructions: step 1")).toBeTruthy();
@@ -544,6 +557,21 @@ describe("New Recipe page", () => {
 			});
 		});
 
+		test("saving from a stack without My Recipe Book goes through the drawer", async () => {
+			postRecipe.mockImplementation(() => Promise.resolve({ recipe: { id: 99 }, instructions: [] }));
+			navigation.getState = () => ({ routeNames: ["Profile", "NewRecipe", "About"] });
+			navigation.popToTop = jest.fn();
+			await act(async () => await fireEvent.press(getByText("Submit")));
+			await waitFor(() =>
+				expect(mockNavigate).toHaveBeenCalledWith("MyRecipeBookCover", {
+					screen: "MyRecipeBook",
+					params: { title: "My Recipe Book", screen: "My Recipes", params: { refresh: true } },
+					pop: true,
+				})
+			);
+			expect(navigation.popToTop).toHaveBeenCalled();
+		});
+
 		test("an interrupted save switches the form to Finalize Recipe", async () => {
 			NetInfo.setReturnValue(false);
 			await act(async () => await fireEvent.press(getByText("Submit")));
@@ -604,6 +632,7 @@ describe("New Recipe page", () => {
 					<NewRecipe
 						navigation={{
 							navigate: mockNavigate,
+							getState: () => ({ routeNames: ["MyRecipeBook", "NewRecipe"] }),
 							setParams: jest.fn(),
 							setOptions: jest.fn(),
 						}}

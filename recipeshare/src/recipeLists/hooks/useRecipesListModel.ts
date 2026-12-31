@@ -283,6 +283,9 @@ export const useRecipesListModel = ({
 		} else {
 			setRenderOfflineMessage(true);
 			setOfflineDiagnostics(netInfoState);
+			if (recipeListRef.current.length === 0) {
+				await loadRecipesLocally();
+			}
 		}
 	}, [
 		filterSettings,

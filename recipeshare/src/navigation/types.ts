@@ -7,7 +7,7 @@ import type { StackScreenProps } from "@react-navigation/stack";
 
 // MainDrawer
 export type MainDrawerParamList = {
-	MyRecipeBookCover: NavigatorScreenParams<MyRecipeBookTabsParamList>;
+	MyRecipeBookCover: NavigatorScreenParams<MyRecipeBookStackParamList>;
 	BrowseRecipesCover: NavigatorScreenParams<BrowseRecipesStackParamList>;
 	ProfileCover: NavigatorScreenParams<ProfileStackParamList>;
 };

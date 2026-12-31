@@ -242,6 +242,23 @@ describe("Recipe List", () => {
 			expectElementCount(queryAllByTestId("recipeCard"), 0);
 			expectApiCallCount(getRecipeList, 0);
 		});
+
+		test("renders locally saved recipes when device is offline on initial load", async () => {
+			NetInfo.setReturnValue(false);
+			loadLocalRecipeLists.mockResolvedValue(recipeList);
+
+			const { getByTestId, queryAllByTestId } = await render(
+				<Provider store={store}>
+					<RecipesList navigation={navigation} route={route} listChoice={"all"} />
+				</Provider>
+			);
+
+			await waitFor(() => {
+				expectElementCount(queryAllByTestId("recipeCard"), recipeList.length);
+			});
+			expectElementExists(getByTestId("offlineMessage"));
+			expectApiCallCount(getRecipeList, 0);
+		});
 	});
 
 	describe("interacting with recipe cards", () => {

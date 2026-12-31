@@ -18,7 +18,7 @@ export default class DualOSPicker extends React.PureComponent {
 				<Picker.Item
 					style={styles.pickerText}
 					key={option}
-					label={option}
+					label={String(option)}
 					value={option}
 					// color="white"
 				/>
@@ -41,6 +41,7 @@ export default class DualOSPicker extends React.PureComponent {
 						]}
 						onPress={() => this.setState({ IOSPickerShowing: true })}
 						testID={`${this.props.testID} picker`}
+						accessibilityValue={{ text: String(this.props.selectedChoice ?? "") }}
 					>
 						<Text
 							maxFontSizeMultiplier={2}

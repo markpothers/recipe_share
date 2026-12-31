@@ -1001,6 +1001,8 @@ const NewRecipe = (props: OwnProps & NewRecipeProps) => {
 											}}
 											// nestedScrollEnabled={true}
 											scrollEnabled={false}
+											// Only the drag handle captures swipes, so the rest of the row scrolls the form.
+											dragHitSlop={{ left: 0, width: responsiveWidth(12) }}
 											keyboardShouldPersistTaps="always"
 											style={{
 												height:
@@ -1163,6 +1165,8 @@ const NewRecipe = (props: OwnProps & NewRecipeProps) => {
 											}}
 											// nestedScrollEnabled={true}
 											scrollEnabled={false}
+											// Only the drag handle captures swipes, so the rest of the row scrolls the form.
+											dragHitSlop={{ left: 0, width: responsiveWidth(12) }}
 											keyboardShouldPersistTaps="always"
 										/>
 									) : (

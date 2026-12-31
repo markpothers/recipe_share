@@ -1,10 +1,16 @@
 appId: host.exp.Exponent
 name: Offline recipe list cache
 ---
+# Top Recipes hasn't been opened in this session, so its cards come from the local cache.
 - tapOn: "Top Recipes"
 - extendedWaitUntil:
     visible: ".*You appear to be offline[\\s\\S]*"
     timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: "recipeCard"
+    timeout: 30000
+- assertNotVisible: "Swipe down to refresh"
 - swipe:
     start: "20%,19%"
     end: "80%,19%"

@@ -14,6 +14,7 @@ import {
 	FilterSettings,
 } from "../../centralTypes";
 import { NewRecipeNavigationProps, NewRecipeRouteProps } from "../../navigation";
+import { RecipeListChoice } from "../../navigation/types";
 import React, { useCallback, useEffect, useState } from "react";
 import { fetchIngredients, patchRecipe, postInstructionImage, postRecipe, postRecipeImage } from "../../fetches";
 import { getLoggedInChef, useAppSelector } from "../../redux";
@@ -502,6 +503,17 @@ export const useNewRecipeModel = (
 		return false;
 	};
 
+	const showMyRecipes = () => {
+		const myRecipes = { title: "My Recipe Book", screen: RecipeListChoice.myRecipes as const, params: { refresh: true } };
+		if (navigation.getState().routeNames.includes("MyRecipeBook")) {
+			navigation.navigate("MyRecipeBook", myRecipes);
+			return;
+		}
+		// The Profile and Browse stacks don't contain MyRecipeBook, so go through the drawer.
+		navigation.popToTop();
+		navigation.navigate("MyRecipeBookCover", { screen: "MyRecipeBook", params: myRecipes, pop: true });
+	};
+
 	const submitRecipe = async () => {
 		Keyboard.dismiss();
 		const netInfoState = await NetInfo.fetch();
@@ -542,11 +554,7 @@ export const useNewRecipeModel = (
 							if (success) {
 								setAwaitingServer(false);
 								clearEditRecipeDetails(true);
-								navigation.navigate("MyRecipeBook", {
-									title: "My Recipe Book",
-									screen: "My Recipes",
-									params: { refresh: true },
-								});
+								showMyRecipes();
 							}
 						}
 					}
@@ -606,11 +614,7 @@ export const useNewRecipeModel = (
 								setAwaitingServer(false);
 								clearNewRecipeDetails();
 								// this.props.navigation.popToTop() //clears Recipe Details and newRecipe screens from the view stack so that switching back to BrowseRecipes will go to the List and not another screen
-								navigation.navigate("MyRecipeBook", {
-									title: "My Recipe Book",
-									screen: "My Recipes",
-									params: { refresh: true },
-								});
+								showMyRecipes();
 							}
 						}
 					}

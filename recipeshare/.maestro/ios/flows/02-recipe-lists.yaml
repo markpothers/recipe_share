@@ -266,7 +266,11 @@ env:
     env:
       PICKER: cuisines
       PICKED: American
-# The serves picker is left out: opening it crashes the app on iOS.
+- runFlow:
+    file: ../subflows/pick-next.yaml
+    env:
+      PICKER: serves
+      PICKED: "1"
 # iOS keeps the button label on two lines, so a single-line regex misses it.
 - tapOn: ".*Apply[\\s\\S]*Close.*"
 - extendedWaitUntil:

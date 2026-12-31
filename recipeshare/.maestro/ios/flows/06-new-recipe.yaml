@@ -19,11 +19,16 @@ env:
 - tapOn: ".*Close"
 
 # Full vs blog toggle
-- scrollUntilVisible:
-    element: "show blog switch"
-    direction: DOWN
-    centerElement: true
-    timeout: 30000
+- repeat:
+    times: 8
+    while:
+      notVisible: "show blog switch"
+    commands:
+      - swipe:
+          start: "30%,75%"
+          end: "30%,40%"
+          duration: 600
+- waitForAnimationToEnd
 - tapOn: "show blog switch"
 - assertNotVisible: "Ingredients"
 - assertVisible: ".*Clear"
@@ -33,10 +38,16 @@ env:
     timeout: 10000
 
 # Trim the seeded lists so the new rows and the section headings stay on screen.
-- swipe:
-    start: "50%,70%"
-    end: "50%,30%"
-    duration: 800
+- repeat:
+    times: 8
+    while:
+      notVisible: "Brown rice"
+    commands:
+      - swipe:
+          start: "30%,75%"
+          end: "30%,40%"
+          duration: 600
+- waitForAnimationToEnd
 - repeat:
     times: 5
     commands:
@@ -73,10 +84,7 @@ env:
       PICKED: lb
 
 # Instructions
-- swipe:
-    from: "Ingredients"
-    direction: UP
-    duration: 100
+- runFlow: ../subflows/scroll-form-bottom.yaml
 - repeat:
     times: 5
     commands:

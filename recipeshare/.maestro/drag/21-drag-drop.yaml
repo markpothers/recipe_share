@@ -30,7 +30,7 @@ env:
 - runFlow: ../subflows/scroll-form-top.yaml
 - runFlow: ../subflows/scroll-form-top.yaml
 - scrollUntilVisible:
-    element: "Chicken"
+    element: "Brown rice"
     direction: DOWN
     timeout: 20000
 - assertVisible:

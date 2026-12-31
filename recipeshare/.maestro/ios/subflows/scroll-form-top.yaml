@@ -1,27 +1,14 @@
 appId: host.exp.Exponent
 ---
-# Swipes that start on the draggable lists don't scroll the form, so fling from a heading.
+# Swipe left of center so the gesture doesn't toggle the blog switch.
 - repeat:
-    times: 4
-    while:
-      visible: "Ingredients|Instructions"
-    commands:
-      - swipe:
-          from: "Ingredients|Instructions"
-          direction: DOWN
-          duration: 100
-- repeat:
-    times: 6
+    times: 12
     while:
       notVisible: "Recipe Name"
     commands:
       - swipe:
-          start: "50%,25%"
-          end: "50%,90%"
-          duration: 150
+          start: "30%,25%"
+          end: "30%,80%"
+          duration: 500
 - assertVisible: "Recipe Name"
-# Let the fling's momentum finish before the next tap.
-- extendedWaitUntil:
-    visible: "pause for momentum"
-    timeout: 2500
-    optional: true
+- waitForAnimationToEnd

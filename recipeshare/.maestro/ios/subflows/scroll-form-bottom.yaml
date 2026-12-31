@@ -1,31 +1,14 @@
 appId: host.exp.Exponent
 ---
-# Swipes that start on the draggable ingredient or instruction lists don't scroll
-# the form, so fling from the headings around them.
+# Swipe left of center so the gesture doesn't toggle the blog switch.
 - repeat:
-    times: 15
+    times: 12
     while:
-      notVisible: "show blog switch|Instructions"
+      notVisible: ".*Clear"
     commands:
       - swipe:
-          start: "50%,65%"
-          end: "50%,30%"
-          duration: 700
-- runFlow:
-    when:
-      visible: "show blog switch"
-    commands:
-      - swipe:
-          from: "Full recipe"
-          direction: UP
-          duration: 100
-- extendedWaitUntil:
-    visible: "Instructions"
-    timeout: 10000
-- swipe:
-    from: "Instructions"
-    direction: UP
-    duration: 150
-- extendedWaitUntil:
-    visible: ".*Clear"
-    timeout: 10000
+          start: "30%,80%"
+          end: "30%,25%"
+          duration: 500
+- assertVisible: ".*Clear"
+- waitForAnimationToEnd

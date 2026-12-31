@@ -71,20 +71,9 @@ env:
     direction: DOWN
     timeout: 15000
 - tapOn: "Submit"
-- waitForAnimationToEnd
-# Save from Profile does not always leave the form. The header back arrow returns to Profile.
-- runFlow:
-    when:
-      visible: "Create a New Recipe"
-    commands:
-      - tapOn:
-          point: "6%,13%"
 - extendedWaitUntil:
-    visible: "Profile"
-    timeout: 20000
-- runFlow: ../subflows/open-drawer.yaml
-- tapOn: "My recipe book"
-- tapOn: "My Recipes"
+    visible: "My Recipes"
+    timeout: 30000
 - extendedWaitUntil:
     visible: "MaestroChefRecipeDec26"
     timeout: 30000
